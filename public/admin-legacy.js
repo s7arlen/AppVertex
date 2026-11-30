@@ -34,6 +34,16 @@ let isLocalMode = true;
         }
 
         const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        const ADMIN_BASE_URL = new URL('.', import.meta.url).pathname;
+
+        function resolveAsset(path) {
+            if (!path || typeof path !== 'string') return '';
+            const clean = path.trim();
+            if (/^(https?:\/\/|data:|blob:)/i.test(clean)) return clean;
+            if (ADMIN_BASE_URL !== '/' && clean.startsWith(ADMIN_BASE_URL)) return clean;
+            const trimmed = clean.startsWith('/') ? clean.slice(1) : clean;
+            return `${ADMIN_BASE_URL}${trimmed}`;
+        }
 
         function safeImageSrc(url) {
             if (!url || typeof url !== 'string') return '';
@@ -842,7 +852,7 @@ let isLocalMode = true;
                     .slice(0, 3)
                     .map(t => `<span class="tech-pill">${escapeHTML(t)}</span>`)
                     .join('');
-                const imgSrc = safeImageSrc(p.image);
+                const imgSrc = resolveAsset(safeImageSrc(p.image));
                 const safeProjectLink = safeHref(p.link, '');
 
                 return `
@@ -912,7 +922,7 @@ let isLocalMode = true;
             }
 
             list.innerHTML = filtered.map(t => {
-                const imgSrc = safeImageSrc(t.image);
+                const imgSrc = resolveAsset(safeImageSrc(t.image));
                 const stars = '★'.repeat(Math.max(1, Math.min(5, Number(t.rating) || 5)));
                 return `
                     <div class="list-item">
@@ -1674,7 +1684,7 @@ let isLocalMode = true;
                 const imgVal = safeImageSrc(p.image || p.previewImage);
                 if (imgVal) {
                     currentProjectImage = imgVal;
-                    document.getElementById('projectPreview').src = imgVal;
+                    document.getElementById('projectPreview').src = resolveAsset(imgVal);
                     document.getElementById('projectPreview').style.display = 'block';
                     document.getElementById('projectPlaceholder').style.display = 'none';
                     document.getElementById('projectRemoveImageRow').style.display = 'block';
@@ -1711,7 +1721,7 @@ let isLocalMode = true;
                 document.getElementById('testimonialText').value = t.text || '';
                 if (safeImageSrc(t.image)) {
                     currentTestimonialImage = t.image;
-                    document.getElementById('testimonialPreview').src = safeImageSrc(t.image);
+                    document.getElementById('testimonialPreview').src = resolveAsset(safeImageSrc(t.image));
                     document.getElementById('testimonialPreview').style.display = 'block';
                     document.getElementById('testimonialPlaceholder').style.display = 'none';
                     document.getElementById('testimonialRemoveImageRow').style.display = 'block';

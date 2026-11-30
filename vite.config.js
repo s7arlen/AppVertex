@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
   plugins: [react()],
-  base: '/',
+  base: process.env.VITE_BASE_PATH || (command === 'build' || isPreview ? '/AppVertex/' : '/'),
   root: '.',
   build: {
     outDir: 'dist',
@@ -12,4 +12,4 @@ export default defineConfig({
     host: 'localhost',
     port: 3000,
   },
-});
+}));
