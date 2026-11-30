@@ -16,6 +16,8 @@ export default function CustomSelect({
   const [interacted, setInteracted] = useState(false);
   const wrapperRef = useRef(null);
   const dropdownRef = useRef(null);
+  const prevValueRef = useRef(value);
+  const userClearedRef = useRef(false);
 
   const selectedOption = options.find((opt) => opt.value === value);
   const displayLabel = selectedOption ? selectedOption.label : placeholder;
@@ -26,7 +28,21 @@ export default function CustomSelect({
   const listboxId = id ? `${id}-listbox` : name ? `${name}-listbox` : undefined;
 
   useEffect(() => {
+    const wasFilled = prevValueRef.current && String(prevValueRef.current).trim() !== '';
+    const nowEmpty = !value || String(value).trim() === '';
+    if (wasFilled && nowEmpty && !userClearedRef.current) {
+      setInteracted(false);
+    }
+    userClearedRef.current = false;
+    prevValueRef.current = value;
+  }, [value]);
+
+  useEffect(() => {
     const handleOutsideClick = (e) => {
+      if (id) {
+        const associatedLabel = e.target.closest?.(`label[for="${id}"]`);
+        if (associatedLabel) return;
+      }
       if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
         setIsOpen((prev) => {
           if (prev && required && isEmpty) {
@@ -38,7 +54,7 @@ export default function CustomSelect({
     };
     document.addEventListener('click', handleOutsideClick);
     return () => document.removeEventListener('click', handleOutsideClick);
-  }, [required, isEmpty]);
+  }, [id, required, isEmpty]);
 
   useEffect(() => {
     if (isOpen && dropdownRef.current) {
@@ -75,6 +91,18 @@ export default function CustomSelect({
           onChange({ target: { name, value: options[prevIndex].value } });
         }
       }
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      if (!isOpen) setIsOpen(true);
+      if (options[0]) {
+        onChange({ target: { name, value: options[0].value } });
+      }
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      if (!isOpen) setIsOpen(true);
+      if (options.length > 0) {
+        onChange({ target: { name, value: options[options.length - 1].value } });
+      }
     } else if (e.key === 'Escape' || e.key === 'Tab') {
       if (isOpen && required && isEmpty) {
         setInteracted(true);
@@ -84,6 +112,7 @@ export default function CustomSelect({
   };
 
   const handleSelect = (val) => {
+    userClearedRef.current = !val || String(val).trim() === '';
     setInteracted(true);
     onChange({ target: { name, value: val } });
     setIsOpen(false);

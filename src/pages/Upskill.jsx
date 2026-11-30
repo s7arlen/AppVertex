@@ -151,7 +151,14 @@ export default function Upskill() {
                             </ul>
                         </div>
                         <div>
-                            <a href="#applyForm" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>Apply for Track <span className="arr">→</span></a>
+                            <a
+                              href="#applyForm"
+                              className="btn btn-primary"
+                              style={{ width: '100%', justifyContent: 'center' }}
+                              onClick={() => setFormData((prev) => ({ ...prev, track: 'Track 01: Modern Frontend Architecture' }))}
+                            >
+                              Apply for Track <span className="arr">→</span>
+                            </a>
                         </div>
                     </div>
     
@@ -169,7 +176,14 @@ export default function Upskill() {
                             </ul>
                         </div>
                         <div>
-                            <a href="#applyForm" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>Apply for Track <span className="arr">→</span></a>
+                            <a
+                              href="#applyForm"
+                              className="btn btn-primary"
+                              style={{ width: '100%', justifyContent: 'center' }}
+                              onClick={() => setFormData((prev) => ({ ...prev, track: 'Track 02: Fullstack & Cloud Databases' }))}
+                            >
+                              Apply for Track <span className="arr">→</span>
+                            </a>
                         </div>
                     </div>
     
@@ -187,7 +201,14 @@ export default function Upskill() {
                             </ul>
                         </div>
                         <div>
-                            <a href="#applyForm" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>Apply for Track <span className="arr">→</span></a>
+                            <a
+                              href="#applyForm"
+                              className="btn btn-primary"
+                              style={{ width: '100%', justifyContent: 'center' }}
+                              onClick={() => setFormData((prev) => ({ ...prev, track: 'Track 03: UI/UX & Design Systems' }))}
+                            >
+                              Apply for Track <span className="arr">→</span>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -205,32 +226,32 @@ export default function Upskill() {
     
                 <form id="upskillApplicationForm" onSubmit={handleSubmit}>
                     {submitStatus === 'success' && (
-                        <div style={{ padding: '1rem 1.25rem', marginBottom: '1.25rem', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#10B981', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                            <i className="fa-solid fa-circle-check"></i>
+                        <div role="status" aria-live="polite" style={{ padding: '1rem 1.25rem', marginBottom: '1.25rem', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#10B981', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                            <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
                             <span>Application submitted successfully! Our founders will review your profile and reach out within 24 hours.</span>
                         </div>
                     )}
                     {submitStatus === 'error' && (
-                        <div style={{ padding: '1rem 1.25rem', marginBottom: '1.25rem', borderRadius: '12px', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#EF4444', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                            <i className="fa-solid fa-triangle-exclamation"></i>
+                        <div role="status" aria-live="polite" style={{ padding: '1rem 1.25rem', marginBottom: '1.25rem', borderRadius: '12px', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#EF4444', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                            <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                             <span>Unable to submit application right now. Please message us directly on WhatsApp or email.</span>
                         </div>
                     )}
                     <div className="form-grid-2">
                         <div className="form-group">
                             <label className="form-label" htmlFor="appName">Full Name</label>
-                            <input type="text" id="appName" name="name" value={formData.name} onChange={handleInputChange} className="form-control" placeholder="Your Name" required />
+                            <input type="text" id="appName" name="name" value={formData.name} onChange={handleInputChange} className="form-control" placeholder="Your Name" autoComplete="name" required />
                         </div>
                         <div className="form-group">
                             <label className="form-label" htmlFor="appEmail">Email Address</label>
-                            <input type="email" id="appEmail" name="email" value={formData.email} onChange={handleInputChange} className="form-control" placeholder="you@domain.com" required />
+                            <input type="email" id="appEmail" name="email" value={formData.email} onChange={handleInputChange} className="form-control" placeholder="you@domain.com" autoComplete="email" spellCheck={false} required />
                         </div>
                     </div>
     
                     <div className="form-grid-2">
                         <div className="form-group">
                             <label className="form-label" htmlFor="appPhone">Phone / WhatsApp</label>
-                            <input type="tel" id="appPhone" name="phone" value={formData.phone} onChange={handleInputChange} className="form-control" placeholder="+91 00000 00000" required />
+                            <input type="tel" id="appPhone" name="phone" value={formData.phone} onChange={handleInputChange} className="form-control" placeholder="+91 00000 00000" autoComplete="tel" required />
                         </div>
                         <div className="form-group">
                             <label className="form-label" htmlFor="appTrack">Preferred Track</label>

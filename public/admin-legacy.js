@@ -33,13 +33,29 @@ let isLocalMode = true;
             return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         }
 
+        const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
         function safeImageSrc(url) {
             if (!url || typeof url !== 'string') return '';
             const clean = url.trim();
-            if (/^(https?:\/\/|data:image\/|hero-|logo\.|\.\/)/i.test(clean) || /\.(png|jpg|jpeg|webp|svg)$/i.test(clean)) {
-                return clean;
+            if (/[\s"'<>`]/.test(clean) || /^(javascript|vbscript):/i.test(clean)) return '';
+            if (/^https?:\/\/[^\s"'<>]+$/i.test(clean)) return clean;
+            if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(clean)) return clean;
+            if (/^blob:/i.test(clean)) return clean;
+            if (/^\/(?!\/)[^\s"'<>]+\.(png|jpg|jpeg|webp|svg|gif)$/i.test(clean)) return clean;
+            if (/^(hero-|logo\.|\.\/)[^\s"'<>]+\.(png|jpg|jpeg|webp|svg|gif)$/i.test(clean)) {
+                return clean.startsWith('./') ? clean.slice(1) : `/${clean}`;
             }
             return '';
+        }
+
+        function safeHref(url, fallback = '#') {
+            if (!url || typeof url !== 'string') return fallback;
+            const clean = url.trim();
+            if (/[\s"'<>`]/.test(clean)) return fallback;
+            if (/^(https?:\/\/|mailto:)/i.test(clean)) return clean;
+            if (/^(\/(?!\/)|#)/.test(clean)) return clean;
+            return fallback;
         }
 
         function normCat(cat) {
@@ -253,13 +269,22 @@ let isLocalMode = true;
         function togglePasswordVisibility() {
             const input = document.getElementById('loginPassword');
             const icon = document.getElementById('passwordToggleIcon');
+            const btn = document.getElementById('passwordToggleBtn') || icon?.closest('button');
             if (!input || !icon) return;
             if (input.type === 'password') {
                 input.type = 'text';
                 icon.className = 'fas fa-eye-slash';
+                if (btn) {
+                    btn.setAttribute('aria-pressed', 'true');
+                    btn.setAttribute('aria-label', 'Hide password');
+                }
             } else {
                 input.type = 'password';
                 icon.className = 'fas fa-eye';
+                if (btn) {
+                    btn.setAttribute('aria-pressed', 'false');
+                    btn.setAttribute('aria-label', 'Show password');
+                }
             }
         }
 
@@ -328,6 +353,7 @@ let isLocalMode = true;
 
             loadFromLocalStorage();
             saveToLocalStorage();
+            updateAdminThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
             refreshAllUI();
             if (!silent) showToast("Admin console active. Public site sync enabled!", "info");
         }
@@ -419,17 +445,21 @@ let isLocalMode = true;
                 try {
                     const parsedP = locP ? JSON.parse(locP) : null;
                     if (Array.isArray(parsedP) && parsedP.length > 0) {
-                        const fallbackPool = ['hero-rosewood-showcase.png', 'hero-floating-phones-transparent.png', 'hero-devices.png', 'hero-rosewood-stage.png'];
+                        const fallbackPool = ['/hero-rosewood-showcase.png', '/hero-floating-phones-transparent.png', '/hero-devices.png', '/hero-rosewood-stage.png'];
                         projects = parsedP.map((p, i) => {
                             const img = safeImageSrc(p.image || p.previewImage) || fallbackPool[i % fallbackPool.length];
+                            const resolvedLink = p.link || p.liveUrl || '#contact';
+                            const resolvedLive = p.liveUrl !== undefined
+                                ? p.liveUrl
+                                : (/^https?:\/\//i.test(resolvedLink) ? resolvedLink : '');
                             return {
                                 ...p,
                                 name: p.name || p.title || 'Project',
                                 title: p.title || p.name || 'Project',
                                 image: img,
                                 previewImage: img,
-                                link: p.link || p.liveUrl || '#contact',
-                                liveUrl: p.liveUrl || p.link || '#contact'
+                                link: resolvedLink,
+                                liveUrl: resolvedLive
                             };
                         });
                     } else {
@@ -462,13 +492,21 @@ let isLocalMode = true;
             }
         }
 
-        // Listen for new inquiries or applications across tabs
+        // Listen for updates across tabs
         window.addEventListener('storage', (e) => {
+            if (e.key === 'appvertex-theme' && (e.newValue === 'dark' || e.newValue === 'light')) {
+                document.documentElement.setAttribute('data-theme', e.newValue);
+                const csMeta = document.querySelector('meta[name="color-scheme"]');
+                if (csMeta) csMeta.setAttribute('content', e.newValue);
+                updateAdminThemeUI(e.newValue);
+            }
             if (e.key === 'appvertex_inquiries' && e.newValue) {
                 try {
                     inquiries = JSON.parse(e.newValue);
                     renderInquiries();
                     renderRecentInquiries();
+                    renderAppointments();
+                    renderRecentAppointments();
                     updateStats();
                     showToast("New client inquiry received!", "info");
                 } catch(err){}
@@ -480,6 +518,27 @@ let isLocalMode = true;
                     renderRecentApplications();
                     updateStats();
                     showToast("New Upskill application received!", "info");
+                } catch(err){}
+            }
+            if (e.key === 'appvertex_projects' && e.newValue) {
+                try {
+                    const parsed = JSON.parse(e.newValue);
+                    if (Array.isArray(parsed)) {
+                        projects = parsed;
+                        renderProjects();
+                        renderRecentProjects();
+                        updateStats();
+                    }
+                } catch(err){}
+            }
+            if (e.key === 'appvertex_testimonials' && e.newValue) {
+                try {
+                    const parsed = JSON.parse(e.newValue);
+                    if (Array.isArray(parsed)) {
+                        testimonials = parsed;
+                        renderTestimonials();
+                        updateStats();
+                    }
                 } catch(err){}
             }
         });
@@ -538,9 +597,9 @@ let isLocalMode = true;
                             </div>
                         </div>
                         <div style="display:flex; gap:0.4rem;">
-                            <a href="${mailUrl}" class="btn-icon" title="Email Lead"><i class="fas fa-envelope"></i></a>
-                            ${inq.phone ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-icon" style="color:#10B981;" title="WhatsApp Lead"><i class="fab fa-whatsapp"></i></a>` : ''}
-                            <button class="btn-icon" onclick="showSection('inquiries')" title="View in Inbox"><i class="fas fa-arrow-right"></i></button>
+                            <a href="${escapeHTML(mailUrl)}" class="btn-icon" title="Email Lead"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                            ${inq.phone ? `<a href="${escapeHTML(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn-icon" style="color:#10B981;" title="WhatsApp Lead"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>` : ''}
+                            <button type="button" class="btn-icon" data-admin-action="showSection" data-id="inquiries" title="View in Inbox" aria-label="View inquiry in inbox"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
                         </div>
                     </div>
                 `;
@@ -572,9 +631,9 @@ let isLocalMode = true;
                             </div>
                         </div>
                         <div style="display:flex; gap:0.4rem;">
-                            <a href="${mailUrl}" class="btn-icon" title="Email Candidate"><i class="fas fa-envelope"></i></a>
-                            ${app.phone ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-icon" style="color:#10B981;" title="WhatsApp Candidate"><i class="fab fa-whatsapp"></i></a>` : ''}
-                            <button class="btn-icon" onclick="showSection('applications')" title="View in Intake"><i class="fas fa-arrow-right"></i></button>
+                            <a href="${escapeHTML(mailUrl)}" class="btn-icon" title="Email Candidate"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                            ${app.phone ? `<a href="${escapeHTML(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn-icon" style="color:#10B981;" title="WhatsApp Candidate"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>` : ''}
+                            <button type="button" class="btn-icon" data-admin-action="showSection" data-id="applications" title="View in Intake" aria-label="View candidate in intake"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
                         </div>
                     </div>
                 `;
@@ -784,11 +843,12 @@ let isLocalMode = true;
                     .map(t => `<span class="tech-pill">${escapeHTML(t)}</span>`)
                     .join('');
                 const imgSrc = safeImageSrc(p.image);
+                const safeProjectLink = safeHref(p.link, '');
 
                 return `
                     <div class="list-item">
                         ${imgSrc 
-                            ? `<img src="${imgSrc}" class="item-image" alt="${escapeHTML(p.name || 'Project')}">`
+                            ? `<img src="${escapeHTML(imgSrc)}" class="item-image" alt="${escapeHTML(p.name || 'Project')}">`
                             : `<div class="item-image" style="background:var(--bg-canvas); display:flex; align-items:center; justify-content:center; font-size:1.8rem;">${escapeHTML(p.emoji || '🚀')}</div>`
                         }
                         <div class="item-content">
@@ -801,9 +861,9 @@ let isLocalMode = true;
                             <div class="item-tech-tags">${techChips}</div>
                         </div>
                         <div class="item-actions">
-                            ${p.link && p.link !== '#contact' ? `<a href="${escapeHTML(p.link)}" target="_blank" rel="noopener" class="btn-icon" title="Open Live Site"><i class="fas fa-external-link-alt"></i></a>` : ''}
-                            <button class="btn-icon" aria-label="Edit project" onclick="editProjectById('${escapeJsStr(p.id)}')" title="Edit"><i class="fas fa-edit"></i></button>
-                            <button class="btn-icon btn-danger" onclick="deleteProject('${escapeJsStr(p.id)}')" title="Delete"><i class="fas fa-trash"></i></button>
+                            ${safeProjectLink && safeProjectLink !== '#contact' ? `<a href="${escapeHTML(safeProjectLink)}" target="_blank" rel="noopener noreferrer" class="btn-icon" title="Open Live Site" aria-label="Open live site for ${escapeHTML(p.name || 'Project')}"><i class="fas fa-external-link-alt" aria-hidden="true"></i></a>` : ''}
+                            <button type="button" class="btn-icon" aria-label="Edit project ${escapeHTML(p.name || '')}" data-admin-action="editProjectById" data-id="${escapeHTML(p.id)}" title="Edit"><i class="fas fa-edit" aria-hidden="true"></i></button>
+                            <button type="button" class="btn-icon btn-danger" aria-label="Delete project ${escapeHTML(p.name || '')}" data-admin-action="deleteProject" data-id="${escapeHTML(p.id)}" title="Delete"><i class="fas fa-trash" aria-hidden="true"></i></button>
                         </div>
                     </div>
                 `;
@@ -827,7 +887,7 @@ let isLocalMode = true;
                             <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHTML(p.categoryLabel || normCat(p.category).toUpperCase())} · ${escapeHTML(p.year || 2026)}</div>
                         </div>
                     </div>
-                    <button class="btn-icon" aria-label="Edit project" onclick="editProjectById('${escapeJsStr(p.id)}')" title="Edit"><i class="fas fa-edit"></i></button>
+                    <button type="button" class="btn-icon" aria-label="Edit project ${escapeHTML(p.name || '')}" data-admin-action="editProjectById" data-id="${escapeHTML(p.id)}" title="Edit"><i class="fas fa-edit" aria-hidden="true"></i></button>
                 </div>
             `).join('');
         }
@@ -857,7 +917,7 @@ let isLocalMode = true;
                 return `
                     <div class="list-item">
                         ${imgSrc 
-                            ? `<img src="${imgSrc}" class="item-image avatar" alt="${escapeHTML(t.name || 'Client')}">`
+                            ? `<img src="${escapeHTML(imgSrc)}" class="item-image avatar" alt="${escapeHTML(t.name || 'Client')}">`
                             : `<div class="item-image avatar" style="background:var(--primary); display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:1.1rem;">${escapeHTML(t.initials || 'AV')}</div>`
                         }
                         <div class="item-content">
@@ -869,8 +929,8 @@ let isLocalMode = true;
                             <p class="item-desc" style="font-style:italic;">"${escapeHTML(t.text || '')}"</p>
                         </div>
                         <div class="item-actions">
-                            <button class="btn-icon" onclick="editTestimonialById('${escapeJsStr(t.id)}')" title="Edit"><i class="fas fa-edit"></i></button>
-                            <button class="btn-icon btn-danger" onclick="deleteTestimonial('${escapeJsStr(t.id)}')" title="Delete"><i class="fas fa-trash"></i></button>
+                            <button type="button" class="btn-icon" aria-label="Edit testimonial ${escapeHTML(t.name || '')}" data-admin-action="editTestimonialById" data-id="${escapeHTML(t.id)}" title="Edit"><i class="fas fa-edit" aria-hidden="true"></i></button>
+                            <button type="button" class="btn-icon btn-danger" aria-label="Delete testimonial ${escapeHTML(t.name || '')}" data-admin-action="deleteTestimonial" data-id="${escapeHTML(t.id)}" title="Delete"><i class="fas fa-trash" aria-hidden="true"></i></button>
                         </div>
                     </div>
                 `;
@@ -947,7 +1007,7 @@ let isLocalMode = true;
                         <i class="fas fa-calendar-check" style="font-size:2.4rem; color:var(--primary); margin-bottom:1rem; opacity:0.6;"></i>
                         <h4 style="color:var(--text-main); margin-bottom:0.35rem;">No Discovery Sessions Found</h4>
                         <p style="font-size:0.9rem; max-width:440px; margin:0 auto 1.25rem auto;">No client sessions match your filter. Bookings from the website contact page will appear here automatically in real time.</p>
-                        <button class="btn btn-primary" onclick="openAppointmentModal()"><i class="fas fa-plus"></i> Schedule Manual Session</button>
+                        <button type="button" class="btn btn-primary" data-admin-action="openAppointmentModal"><i class="fas fa-plus" aria-hidden="true"></i> Schedule Manual Session</button>
                     </div>
                 `;
                 return;
@@ -957,7 +1017,7 @@ let isLocalMode = true;
                 let status = (call.status || 'upcoming').toLowerCase();
                 if (status === 'new' || status === 'unread') status = 'upcoming';
 
-                const meetUrl = call.meetUrl || 'https://meet.google.com';
+                const meetUrl = safeHref(call.meetUrl, 'https://meet.google.com');
                 const cleanPhone = (call.phone || '').replace(/[^0-9]/g, '');
                 const waReminderMsg = encodeURIComponent(
                     `Hi ${call.name}! This is AppVertex confirming our upcoming 30-min discovery session on ${call.scheduledDate} at ${call.scheduledTime} (IST).\n\nGoogle Meet link: ${meetUrl}`
@@ -1009,31 +1069,31 @@ let isLocalMode = true;
                         <div class="appointment-actions-bar">
                             <div class="appointment-actions-left">
                                 <a href="${escapeHTML(meetUrl)}" target="_blank" rel="noopener noreferrer" class="btn-meet-launcher" title="Launch Video Session">
-                                    <i class="fas fa-video"></i>
+                                    <i class="fas fa-video" aria-hidden="true"></i>
                                     <span>Join Google Meet</span>
                                 </a>
                                 ${call.phone ? `
-                                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="color:#10B981; padding:0.45rem 0.85rem; font-size:0.78rem;">
-                                        <i class="fab fa-whatsapp"></i> WhatsApp Reminder
+                                    <a href="${escapeHTML(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="color:#10B981; padding:0.45rem 0.85rem; font-size:0.78rem;">
+                                        <i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp Reminder
                                     </a>
                                 ` : ''}
-                                <a href="${mailUrl}" class="btn btn-secondary" style="padding:0.45rem 0.85rem; font-size:0.78rem;">
-                                    <i class="fas fa-envelope"></i> Email Attendee
+                                <a href="${escapeHTML(mailUrl)}" class="btn btn-secondary" style="padding:0.45rem 0.85rem; font-size:0.78rem;">
+                                    <i class="fas fa-envelope" aria-hidden="true"></i> Email Attendee
                                 </a>
                             </div>
 
                             <div style="display:flex; align-items:center; gap:0.5rem;">
-                                <select class="status-select" onchange="setAppointmentStatus('${escapeJsStr(call.id)}', this.value)" title="Change Session Status">
+                                <select class="status-select" aria-label="Change session status for ${escapeHTML(call.name)}" data-admin-change="setAppointmentStatus" data-id="${escapeHTML(call.id)}" title="Change Session Status">
                                     <option value="upcoming" ${status==='upcoming'?'selected':''}>🟢 Upcoming</option>
                                     <option value="completed" ${status==='completed'?'selected':''}>✅ Completed</option>
                                     <option value="rescheduled" ${status==='rescheduled'?'selected':''}>🟡 Rescheduled</option>
                                     <option value="cancelled" ${status==='cancelled'?'selected':''}>⚪ Cancelled</option>
                                 </select>
-                                <button class="btn-icon" style="width:32px; height:32px; background:var(--surface-hover); color:var(--text-main);" onclick="editAppointmentById('${escapeJsStr(call.id)}')" title="Edit Appointment">
-                                    <i class="fas fa-edit"></i>
+                                <button type="button" class="btn-icon" aria-label="Edit appointment ${escapeHTML(call.name)}" style="width:32px; height:32px; background:var(--surface-hover); color:var(--text-main);" data-admin-action="editAppointmentById" data-id="${escapeHTML(call.id)}" title="Edit Appointment">
+                                    <i class="fas fa-edit" aria-hidden="true"></i>
                                 </button>
-                                <button class="btn-icon btn-danger" style="width:32px; height:32px;" onclick="deleteAppointment('${escapeJsStr(call.id)}')" title="Delete Appointment">
-                                    <i class="fas fa-trash"></i>
+                                <button type="button" class="btn-icon btn-danger" aria-label="Delete appointment ${escapeHTML(call.name)}" style="width:32px; height:32px;" data-admin-action="deleteAppointment" data-id="${escapeHTML(call.id)}" title="Delete Appointment">
+                                    <i class="fas fa-trash" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>
@@ -1074,10 +1134,10 @@ let isLocalMode = true;
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:0.5rem;">
-                        <a href="${escapeHTML(c.meetUrl || 'https://meet.google.com')}" target="_blank" rel="noopener noreferrer" class="btn-meet-launcher" style="padding:0.4rem 0.85rem; font-size:0.76rem;">
-                            <i class="fas fa-video"></i> Join Meet
+                        <a href="${escapeHTML(safeHref(c.meetUrl, 'https://meet.google.com'))}" target="_blank" rel="noopener noreferrer" class="btn-meet-launcher" style="padding:0.4rem 0.85rem; font-size:0.76rem;">
+                            <i class="fas fa-video" aria-hidden="true"></i> Join Meet
                         </a>
-                        <button class="btn btn-secondary" style="padding:0.4rem 0.75rem; font-size:0.76rem;" onclick="showSection('appointments')">Details →</button>
+                        <button type="button" class="btn btn-secondary" style="padding:0.4rem 0.75rem; font-size:0.76rem;" data-admin-action="showSection" data-id="appointments">Details →</button>
                     </div>
                 </div>
             `).join('');
@@ -1117,9 +1177,17 @@ let isLocalMode = true;
             }
         }
 
+        let lastModalTrigger = null;
+
         function openModal(id) {
             const el = document.getElementById(id);
-            if (el) el.classList.add('active');
+            if (!el) return;
+            lastModalTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            el.classList.add('active');
+            const adminPanel = document.getElementById('adminPanel');
+            if (adminPanel) adminPanel.inert = true;
+            const firstFocus = el.querySelector('input:not([type="hidden"]), select, textarea, button');
+            if (firstFocus) setTimeout(() => firstFocus.focus(), 0);
         }
 
         function openAppointmentModal() {
@@ -1131,10 +1199,11 @@ let isLocalMode = true;
             document.getElementById('apptNotes').value = '';
             document.getElementById('appointmentModalTitle').textContent = "Schedule Discovery Session";
             
-            // Default date: tomorrow
+            // Default date: tomorrow (local YYYY-MM-DD)
             const d = new Date();
             d.setDate(d.getDate() + 1);
-            document.getElementById('apptDate').value = d.toISOString().split('T')[0];
+            const localIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            document.getElementById('apptDate').value = localIso;
             
             const roomCode = 'apv-' + Math.random().toString(36).substring(2, 6) + '-' + Math.random().toString(36).substring(2, 5);
             document.getElementById('apptMeetUrl').value = `https://meet.google.com/${roomCode}`;
@@ -1151,6 +1220,16 @@ let isLocalMode = true;
             document.getElementById('apptClientPhone').value = call.phone || '';
             document.getElementById('apptClientCompany').value = call.company || '';
             document.getElementById('apptNotes').value = call.message || '';
+            if (document.getElementById('apptDate')) {
+                let isoDate = call.rawDate || '';
+                if (!isoDate && call.scheduledDate) {
+                    const parsed = new Date(call.scheduledDate);
+                    if (!Number.isNaN(parsed.getTime())) {
+                        isoDate = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+                    }
+                }
+                document.getElementById('apptDate').value = isoDate;
+            }
             if (call.scheduledTime && document.getElementById('apptTimeSlot')) {
                 document.getElementById('apptTimeSlot').value = call.scheduledTime;
             }
@@ -1176,7 +1255,7 @@ let isLocalMode = true;
             const dateVal = document.getElementById('apptDate').value;
             const timeSlot = document.getElementById('apptTimeSlot').value;
             const topic = document.getElementById('apptTopic').value;
-            const meetUrl = document.getElementById('apptMeetUrl').value.trim() || 'https://meet.google.com';
+            const meetUrl = safeHref(document.getElementById('apptMeetUrl').value.trim(), 'https://meet.google.com');
             const notes = document.getElementById('apptNotes').value.trim();
             const status = document.getElementById('apptStatus').value;
 
@@ -1203,6 +1282,7 @@ let isLocalMode = true;
                 targetAppt.company = company;
                 targetAppt.service = `30-Min Discovery Session (${topic})`;
                 targetAppt.topic = topic;
+                targetAppt.rawDate = dateVal;
                 targetAppt.scheduledDate = formattedDate;
                 targetAppt.scheduledTime = timeSlot;
                 targetAppt.meetUrl = meetUrl;
@@ -1220,6 +1300,7 @@ let isLocalMode = true;
                     service: `30-Min Discovery Session (${topic})`,
                     topic: topic,
                     budget: 'Discovery Session (Free)',
+                    rawDate: dateVal,
                     scheduledDate: formattedDate,
                     scheduledTime: timeSlot,
                     meetUrl: meetUrl,
@@ -1250,27 +1331,27 @@ let isLocalMode = true;
             }
             const headers = ["ID", "Scheduled Date", "Scheduled Time", "Client Name", "Email", "Phone", "Company", "Topic", "Status", "Meet URL", "Notes"];
             const rows = calls.map(c => [
-                c.id || '',
-                `"${(c.scheduledDate || '').replace(/"/g, '""')}"`,
-                `"${(c.scheduledTime || '').replace(/"/g, '""')}"`,
-                `"${(c.name || '').replace(/"/g, '""')}"`,
-                `"${(c.email || '').replace(/"/g, '""')}"`,
-                `"${(c.phone || '').replace(/"/g, '""')}"`,
-                `"${(c.company || '').replace(/"/g, '""')}"`,
-                `"${(c.topic || c.service || '').replace(/"/g, '""')}"`,
-                `"${(c.status || 'upcoming').replace(/"/g, '""')}"`,
-                `"${(c.meetUrl || '').replace(/"/g, '""')}"`,
-                `"${(c.message || '').replace(/"/g, '""')}"`
+                sanitizeCsv(c.id),
+                sanitizeCsv(c.scheduledDate),
+                sanitizeCsv(c.scheduledTime),
+                sanitizeCsv(c.name),
+                sanitizeCsv(c.email),
+                sanitizeCsv(c.phone),
+                sanitizeCsv(c.company),
+                sanitizeCsv(c.topic || c.service),
+                sanitizeCsv(c.status || 'upcoming'),
+                sanitizeCsv(c.meetUrl),
+                sanitizeCsv(c.message)
             ]);
 
-            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-            const encodedUri = encodeURI(csvContent);
+            const csv = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `appvertex_discovery_calls_${new Date().toISOString().split('T')[0]}.csv`);
-            document.body.appendChild(link);
+            link.href = url;
+            link.download = `appvertex_discovery_calls_${new Date().toISOString().split('T')[0]}.csv`;
             link.click();
-            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
             showToast("Discovery sessions schedule exported as CSV");
         }
 
@@ -1281,6 +1362,8 @@ let isLocalMode = true;
             const current = document.documentElement.getAttribute('data-theme') || 'light';
             const next = (current === 'dark') ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', next);
+            const csMeta = document.querySelector('meta[name="color-scheme"]');
+            if (csMeta) csMeta.setAttribute('content', next);
             try {
                 localStorage.setItem('appvertex-theme', next);
             } catch(e){}
@@ -1303,6 +1386,11 @@ let isLocalMode = true;
 
             const sideText = document.getElementById('sidebarThemeText');
             if (sideText) sideText.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+
+            ['desktopThemeToggle', 'mobileThemeToggle', 'sidebarThemeToggle'].forEach((id) => {
+                const btn = document.getElementById(id);
+                if (btn) btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+            });
         }
 
         // ═══════════════════════════════════════════════════
@@ -1381,16 +1469,16 @@ let isLocalMode = true;
                         </div>
                         <div class="inquiry-message">${escapeHTML(inq.message || 'No details provided.')}</div>
                         <div class="inquiry-actions-row">
-                            <a href="${mailUrl}" class="btn btn-secondary" style="padding:0.45rem 0.95rem; font-size:0.75rem;"><i class="fas fa-reply"></i> Reply Email</a>
-                            ${inq.phone ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:0.45rem 0.95rem; font-size:0.75rem; color:#10B981;"><i class="fab fa-whatsapp"></i> WhatsApp</a>` : ''}
-                            <select class="status-select" onchange="setInquiryStatus('${escapeJsStr(inq.id)}', this.value)" title="Change lead status">
+                            <a href="${escapeHTML(mailUrl)}" class="btn btn-secondary" style="padding:0.45rem 0.95rem; font-size:0.75rem;"><i class="fas fa-reply" aria-hidden="true"></i> Reply Email</a>
+                            ${inq.phone ? `<a href="${escapeHTML(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:0.45rem 0.95rem; font-size:0.75rem; color:#10B981;"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>` : ''}
+                            <select class="status-select" aria-label="Change lead status for ${escapeHTML(inq.name)}" data-admin-change="setInquiryStatus" data-id="${escapeHTML(inq.id)}" title="Change lead status">
                                 <option value="new" ${curStatus==='new'?'selected':''}>🔴 New Lead</option>
                                 <option value="in_discussion" ${curStatus==='in_discussion'?'selected':''}>🟡 In Discussion</option>
                                 <option value="proposal_sent" ${curStatus==='proposal_sent'?'selected':''}>🔵 Proposal Sent</option>
                                 <option value="won" ${curStatus==='won'?'selected':''}>🟢 Project Won</option>
                                 <option value="archived" ${curStatus==='archived'?'selected':''}>⚪ Archived</option>
                             </select>
-                            <button class="btn-icon btn-danger" style="width:32px; height:32px;" onclick="deleteInquiry('${escapeJsStr(inq.id)}')" title="Delete Inquiry"><i class="fas fa-trash"></i></button>
+                            <button type="button" class="btn-icon btn-danger" aria-label="Delete inquiry from ${escapeHTML(inq.name)}" style="width:32px; height:32px;" data-admin-action="deleteInquiry" data-id="${escapeHTML(inq.id)}" title="Delete Inquiry"><i class="fas fa-trash" aria-hidden="true"></i></button>
                         </div>
                     </div>
                 `;
@@ -1507,15 +1595,15 @@ let isLocalMode = true;
                         </div>
                         ${app.background ? `<div class="inquiry-message" style="border-left:3px solid var(--accent);"><strong style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.25rem; text-transform:uppercase; letter-spacing:0.05em;">Applicant Background &amp; Goals</strong>${escapeHTML(app.background)}</div>` : ''}
                         <div class="inquiry-actions-row">
-                            <a href="${mailUrl}" class="btn btn-secondary" style="padding:0.45rem 0.95rem; font-size:0.75rem;"><i class="fas fa-reply"></i> Email Candidate</a>
-                            ${app.phone ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:0.45rem 0.95rem; font-size:0.75rem; color:#10B981;"><i class="fab fa-whatsapp"></i> Chat WhatsApp</a>` : ''}
-                            <select class="status-select" onchange="setApplicationStatus('${escapeJsStr(app.id)}', this.value)" title="Change application status">
+                            <a href="${escapeHTML(mailUrl)}" class="btn btn-secondary" style="padding:0.45rem 0.95rem; font-size:0.75rem;"><i class="fas fa-reply" aria-hidden="true"></i> Email Candidate</a>
+                            ${app.phone ? `<a href="${escapeHTML(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:0.45rem 0.95rem; font-size:0.75rem; color:#10B981;"><i class="fab fa-whatsapp" aria-hidden="true"></i> Chat WhatsApp</a>` : ''}
+                            <select class="status-select" aria-label="Change application status for ${escapeHTML(app.name)}" data-admin-change="setApplicationStatus" data-id="${escapeHTML(app.id)}" title="Change application status">
                                 <option value="new" ${curStatus==='new'?'selected':''}>🔴 New Applicant</option>
                                 <option value="interviewed" ${curStatus==='interviewed'?'selected':''}>🟡 Interviewed</option>
                                 <option value="enrolled" ${curStatus==='enrolled'?'selected':''}>🟢 Enrolled in Cohort</option>
                                 <option value="archived" ${curStatus==='archived'?'selected':''}>⚪ Archived</option>
                             </select>
-                            <button class="btn-icon btn-danger" style="width:32px; height:32px;" onclick="deleteApplication('${escapeJsStr(app.id)}')" title="Delete Candidate"><i class="fas fa-trash"></i></button>
+                            <button type="button" class="btn-icon btn-danger" aria-label="Delete application from ${escapeHTML(app.name)}" style="width:32px; height:32px;" data-admin-action="deleteApplication" data-id="${escapeHTML(app.id)}" title="Delete Candidate"><i class="fas fa-trash" aria-hidden="true"></i></button>
                         </div>
                     </div>
                 `;
@@ -1568,6 +1656,7 @@ let isLocalMode = true;
             document.getElementById('projectDesc').value = "";
             document.getElementById('projectTech').value = "";
             document.getElementById('projectLink').value = "";
+            document.getElementById('projectPreview').src = TRANSPARENT_PIXEL;
             document.getElementById('projectPreview').style.display = 'none';
             document.getElementById('projectPlaceholder').style.display = 'block';
             document.getElementById('projectRemoveImageRow').style.display = 'none';
@@ -1592,7 +1681,7 @@ let isLocalMode = true;
                     document.getElementById('projectImageUpload').classList.add('has-image');
                 }
             }
-            document.getElementById('projectModal').classList.add('active');
+            openModal('projectModal');
         }
 
         function editProjectById(id) {
@@ -1607,6 +1696,7 @@ let isLocalMode = true;
             document.getElementById('testimonialRole').value = "";
             document.getElementById('testimonialRating').value = "5";
             document.getElementById('testimonialText').value = "";
+            document.getElementById('testimonialPreview').src = TRANSPARENT_PIXEL;
             document.getElementById('testimonialPreview').style.display = 'none';
             document.getElementById('testimonialPlaceholder').style.display = 'block';
             document.getElementById('testimonialRemoveImageRow').style.display = 'none';
@@ -1628,7 +1718,7 @@ let isLocalMode = true;
                     document.getElementById('testimonialImageUpload').classList.add('has-image');
                 }
             }
-            document.getElementById('testimonialModal').classList.add('active');
+            openModal('testimonialModal');
         }
 
         function editTestimonialById(id) {
@@ -1637,19 +1727,31 @@ let isLocalMode = true;
         }
 
         function closeModal(id) {
-            document.getElementById(id).classList.remove('active');
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('active');
+            const anyOpen = document.querySelector('.modal-overlay.active');
+            if (!anyOpen) {
+                const adminPanel = document.getElementById('adminPanel');
+                if (adminPanel) adminPanel.inert = false;
+                if (lastModalTrigger && document.contains(lastModalTrigger)) {
+                    lastModalTrigger.focus();
+                    lastModalTrigger = null;
+                }
+            }
         }
 
         function removeImage(type) {
             if (type === 'project') {
                 currentProjectImage = "";
-                document.getElementById('projectPreview').style.display = 'none';
+                document.getElementById('projectPreview').src = TRANSPARENT_PIXEL;
+            document.getElementById('projectPreview').style.display = 'none';
                 document.getElementById('projectPlaceholder').style.display = 'block';
                 document.getElementById('projectRemoveImageRow').style.display = 'none';
                 document.getElementById('projectImageUpload').classList.remove('has-image');
             } else {
                 currentTestimonialImage = "";
-                document.getElementById('testimonialPreview').style.display = 'none';
+                document.getElementById('testimonialPreview').src = TRANSPARENT_PIXEL;
+            document.getElementById('testimonialPreview').style.display = 'none';
                 document.getElementById('testimonialPlaceholder').style.display = 'block';
                 document.getElementById('testimonialRemoveImageRow').style.display = 'none';
                 document.getElementById('testimonialImageUpload').classList.remove('has-image');
@@ -1732,7 +1834,7 @@ let isLocalMode = true;
                 'ecommerce': 'BRAND & E-COMMERCE'
             };
 
-            const linkVal = document.getElementById('projectLink').value.trim() || '#contact';
+            const linkVal = safeHref(document.getElementById('projectLink').value.trim(), '#contact');
             let displayUrl = 'appvertex.in';
             if (linkVal && linkVal.startsWith('http')) {
                 try {
@@ -1741,7 +1843,7 @@ let isLocalMode = true;
                     displayUrl = 'appvertex.in';
                 }
             }
-            const fallbackPool = ['hero-rosewood-showcase.png', 'hero-floating-phones-transparent.png', 'hero-devices.png', 'hero-rosewood-stage.png'];
+            const fallbackPool = ['/hero-rosewood-showcase.png', '/hero-floating-phones-transparent.png', '/hero-devices.png', '/hero-rosewood-stage.png'];
             const finalImg = currentProjectImage || fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
 
             // Robust tech parsing: supports comma-separated or space/tab-separated
@@ -1763,7 +1865,9 @@ let isLocalMode = true;
                 ? 'Comprehensive institutional multi-hub web infrastructure featuring administrative noticeboards, event archives, responsive student hubs, and synchronized parent portals.'
                 : 'High-conversion digital platform engineered for seamless user experience, sub-second latency, and verified production performance.');
 
+            const existingProject = projects.find(p => p.id === id);
             const data = {
+                ...(existingProject || {}),
                 id,
                 name,
                 title: name,
@@ -1775,7 +1879,7 @@ let isLocalMode = true;
                 description: finalDesc,
                 technologies: parsedTech.slice(0, 4),
                 link: linkVal,
-                liveUrl: linkVal,
+                liveUrl: /^https?:\/\//i.test(linkVal) ? linkVal : '',
                 urlDisplay: displayUrl,
                 image: finalImg,
                 previewImage: finalImg,
@@ -1911,12 +2015,18 @@ let isLocalMode = true;
             updateStats();
             showToast("Studio settings saved! Public website updated.", "success");
             if (targetBtn) {
-                const orig = targetBtn.innerHTML;
+                if (!targetBtn.dataset.origHtml) {
+                    targetBtn.dataset.origHtml = targetBtn.innerHTML;
+                }
+                if (targetBtn._saveResetTimer) {
+                    clearTimeout(targetBtn._saveResetTimer);
+                }
                 targetBtn.classList.add('is-saved');
                 targetBtn.innerHTML = `<i class="fas fa-check"></i> <span>Saved</span>`;
-                setTimeout(() => {
+                targetBtn._saveResetTimer = setTimeout(() => {
                     targetBtn.classList.remove('is-saved');
-                    targetBtn.innerHTML = orig;
+                    targetBtn.innerHTML = targetBtn.dataset.origHtml;
+                    targetBtn._saveResetTimer = null;
                 }, 2000);
             }
         }
@@ -2114,9 +2224,43 @@ let isLocalMode = true;
         window.refreshAllUI = refreshAllUI;
         window.showToast = showToast;
 
+        function bindAdminDelegation() {
+            if (window.__adminDelegatedBound) return;
+            window.__adminDelegatedBound = true;
+
+            document.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-admin-action]');
+                if (!btn) return;
+                const action = btn.getAttribute('data-admin-action');
+                const id = btn.getAttribute('data-id');
+                if (action === 'showSection' && id) showSection(id);
+                else if (action === 'openAppointmentModal') openAppointmentModal();
+                else if (action === 'editProjectById' && id) editProjectById(id);
+                else if (action === 'deleteProject' && id) deleteProject(id);
+                else if (action === 'editTestimonialById' && id) editTestimonialById(id);
+                else if (action === 'deleteTestimonial' && id) deleteTestimonial(id);
+                else if (action === 'editAppointmentById' && id) editAppointmentById(id);
+                else if (action === 'deleteAppointment' && id) deleteAppointment(id);
+                else if (action === 'deleteInquiry' && id) deleteInquiry(id);
+                else if (action === 'deleteApplication' && id) deleteApplication(id);
+            });
+
+            document.addEventListener('change', (e) => {
+                const sel = e.target.closest('[data-admin-change]');
+                if (!sel) return;
+                const action = sel.getAttribute('data-admin-change');
+                const id = sel.getAttribute('data-id');
+                if (action === 'setAppointmentStatus' && id) setAppointmentStatus(id, sel.value);
+                else if (action === 'setInquiryStatus' && id) setInquiryStatus(id, sel.value);
+                else if (action === 'setApplicationStatus' && id) setApplicationStatus(id, sel.value);
+            });
+        }
+
         // ─── INITIALIZATION ON BOOT ───
         function initAdminConsole() {
+            bindAdminDelegation();
             loadFromLocalStorage();
+            updateAdminThemeUI(document.documentElement.getAttribute('data-theme') || 'light');
             try {
                 if (window.location.search.includes('local=true') || localStorage.getItem('appvertex_admin_session') === 'active') {
                     handleLocalMode(true);

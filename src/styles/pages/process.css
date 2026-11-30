@@ -662,8 +662,9 @@
 
         .faq-answer {
             max-height: 0;
+            visibility: hidden;
             overflow: hidden;
-            transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease;
+            transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease, visibility 0.3s ease;
             padding: 0 1.75rem;
             font-size: 0.95rem;
             line-height: 1.7;
@@ -672,7 +673,29 @@
 
         .faq-item.active .faq-answer {
             max-height: 400px;
+            visibility: visible;
             padding: 0 1.75rem 1.5rem;
+        }
+
+        @supports (interpolate-size: allow-keywords) {
+            .faq-answer {
+                interpolate-size: allow-keywords;
+                max-height: none;
+                block-size: 0;
+                transition: block-size 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease, visibility 0.3s ease;
+            }
+
+            .faq-item.active .faq-answer {
+                max-height: none;
+                block-size: auto;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .faq-answer,
+            .faq-icon {
+                transition: none !important;
+            }
         }
 
         /* ─── Closing Diagnostic Banner ─── */

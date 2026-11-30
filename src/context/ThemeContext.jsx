@@ -2,16 +2,45 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 
 const ThemeContext = createContext();
 
+function getStoredTheme() {
+  try {
+    const saved = localStorage.getItem('appvertex-theme');
+    return saved === 'dark' || saved === 'light' ? saved : 'light';
+  } catch (e) {
+    return 'light';
+  }
+}
+
+function applyThemeToDocument(nextTheme) {
+  const root = document.documentElement;
+  root.setAttribute('data-theme', nextTheme);
+  const csMeta = document.querySelector('meta[name="color-scheme"]');
+  if (csMeta) {
+    csMeta.setAttribute('content', nextTheme);
+  }
+}
+
 export function ThemeProvider({ children }) {
   const transitionFrame = useRef(null);
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('appvertex-theme') || 'light';
-  });
+  const [theme, setTheme] = useState(getStoredTheme);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('appvertex-theme', theme);
+    applyThemeToDocument(theme);
+    try {
+      localStorage.setItem('appvertex-theme', theme);
+    } catch (e) {}
   }, [theme]);
+
+  useEffect(() => {
+    const handleStorage = (e) => {
+      if (e.key === 'appvertex-theme' && (e.newValue === 'dark' || e.newValue === 'light')) {
+        applyThemeToDocument(e.newValue);
+        setTheme(e.newValue);
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   const toggleTheme = () => {
     const root = document.documentElement;
@@ -23,8 +52,10 @@ export function ThemeProvider({ children }) {
     // the many component-level colour transitions make the whole page look like
     // it is reloading and can expose a brief font flicker.
     root.classList.add('theme-changing');
-    root.setAttribute('data-theme', nextTheme);
-    localStorage.setItem('appvertex-theme', nextTheme);
+    applyThemeToDocument(nextTheme);
+    try {
+      localStorage.setItem('appvertex-theme', nextTheme);
+    } catch (e) {}
     setTheme(nextTheme);
 
     if (transitionFrame.current) {

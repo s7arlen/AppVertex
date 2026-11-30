@@ -261,34 +261,40 @@ function CaseStudyCard({ study, filter }) {
 
         {/* ── INTERACTIVE TABBED CASE DRAWER ── */}
         <div className="case-outcomes">
-          <div className="case-drawer-nav">
+          <div className="case-drawer-nav" role="tablist" aria-label={`${study.title} details`}>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'outcomes'}
               className={`case-drawer-tab-btn tab-outcomes ${activeTab === 'outcomes' ? 'active' : ''}`}
               onClick={() => setActiveTab('outcomes')}
             >
-              <i className="fa-solid fa-circle-check"></i>
+              <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
               <span>Key Outcomes</span>
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'challenge'}
               className={`case-drawer-tab-btn tab-challenge ${activeTab === 'challenge' ? 'active' : ''}`}
               onClick={() => setActiveTab('challenge')}
             >
-              <i className="fa-solid fa-triangle-exclamation"></i>
+              <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
               <span>The Bottleneck</span>
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'architecture'}
               className={`case-drawer-tab-btn tab-architecture ${activeTab === 'architecture' ? 'active' : ''}`}
               onClick={() => setActiveTab('architecture')}
             >
-              <i className="fa-solid fa-code-branch"></i>
+              <i className="fa-solid fa-code-branch" aria-hidden="true"></i>
               <span>Architecture</span>
             </button>
           </div>
 
-          <div key={activeTab} className="case-drawer-panel">
+          <div key={activeTab} className="case-drawer-panel" role="tabpanel">
             <ul className="case-outcomes-list">
               {activeTab === 'outcomes' &&
                 study.outcomes.map((item, idx) => (
@@ -431,9 +437,10 @@ export default function Work() {
                ═══════════════════════════════════════════════════ */}
           <section className="container" id="caseStudiesSection" style={{ padding: '2.5rem 1.5rem 3.5rem' }}>
               {/* Category Filter Tabs (An Idea Tech Mirrored) */}
-              <div className="work-filter-bar">
+              <div className="work-filter-bar" role="group" aria-label="Filter case studies">
                   <button
                       type="button"
+                      aria-pressed={filter === 'all'}
                       className={`work-filter-btn ${filter === 'all' ? 'active' : ''}`}
                       onClick={() => setFilter('all')}
                   >
@@ -441,6 +448,7 @@ export default function Work() {
                   </button>
                   <button
                       type="button"
+                      aria-pressed={filter === 'institutional'}
                       className={`work-filter-btn ${filter === 'institutional' ? 'active' : ''}`}
                       onClick={() => setFilter('institutional')}
                   >
@@ -448,6 +456,7 @@ export default function Work() {
                   </button>
                   <button
                       type="button"
+                      aria-pressed={filter === 'saas'}
                       className={`work-filter-btn ${filter === 'saas' ? 'active' : ''}`}
                       onClick={() => setFilter('saas')}
                   >
@@ -455,6 +464,7 @@ export default function Work() {
                   </button>
                   <button
                       type="button"
+                      aria-pressed={filter === 'ecommerce'}
                       className={`work-filter-btn ${filter === 'ecommerce' ? 'active' : ''}`}
                       onClick={() => setFilter('ecommerce')}
                   >
@@ -511,7 +521,7 @@ export default function Work() {
                       {initials}
                     </div>
                     <div className="testimonial-author-meta">
-                      <h4 className="testimonial-author-name">{t.name}</h4>
+                      <h3 className="testimonial-author-name">{t.name}</h3>
                       <div className="testimonial-author-role">{t.role}</div>
                     </div>
                   </div>

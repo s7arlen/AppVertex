@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>AppVertex | We Build Brands Online</title>
     <meta name="description" content="AppVertex crafts high-performance websites, custom web applications, and dependable digital systems built around how your business works.">
     <meta name="keywords" content="AppVertex, web development, custom software, UI UX design, school management portal, e-commerce, digital products, Mangalore, India">
@@ -42,8 +43,14 @@
     <!-- Zero-Flash Theme Initialization -->
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('appvertex-theme') || 'light';
+            var savedTheme = 'light';
+            try {
+                savedTheme = localStorage.getItem('appvertex-theme') || 'light';
+            } catch (e) {}
+            if (savedTheme !== 'dark' && savedTheme !== 'light') savedTheme = 'light';
             document.documentElement.setAttribute('data-theme', savedTheme);
+            var csMeta = document.querySelector('meta[name="color-scheme"]');
+            if (csMeta) csMeta.setAttribute('content', savedTheme);
         })();
     </script>
 

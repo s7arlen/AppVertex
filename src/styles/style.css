@@ -9,8 +9,16 @@
    1. COLOR SYSTEM & DESIGN TOKENS — LIGHT MODE (DEFAULT)
    ───────────────────────────────────────────────────────────────── */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   accent-color: #ef870d;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
   /* An Idea Tech Exact Color System (Light Mode) */
   --bg: #faf8f5;
   --background: #faf8f5;
@@ -4374,7 +4382,7 @@ select.form-control option {
     padding: 28px 18px;
   }
   #siteFooter {
-    padding: 36px 0 calc(84px + env(safe-area-inset-bottom, 16px)) !important;
+    padding: 36px 0 calc(112px + env(safe-area-inset-bottom, 16px)) !important;
   }
   .footer-desktop-only {
     display: none !important;

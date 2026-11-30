@@ -160,6 +160,9 @@ export default function Contact() {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+    if (name === 'service') {
+      setRequestedService('');
+    }
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
@@ -173,12 +176,15 @@ export default function Contact() {
     setSubmitting(true);
     setSubmitStatus(null);
 
+    const selectedServiceLabel =
+      CONTACT_SERVICE_OPTIONS.find((opt) => opt.value === formData.service)?.label || formData.service;
+
     const payload = {
       name: formData.name,
       email: formData.email,
       phone: formData.phone,
       company: formData.company,
-      service: requestedService || formData.service || '',
+      service: requestedService || selectedServiceLabel || '',
       budget: formData.budget || '',
       details: requestedService
         ? `Requested service: ${requestedService}\n\n${formData.details.trim()}`
@@ -189,6 +195,7 @@ export default function Contact() {
       await submitInquiry(payload);
       setSubmitStatus('success');
       setFormSubmitted(false);
+      setRequestedService('');
       setFormData({
         name: '',
         email: '',
@@ -236,7 +243,7 @@ export default function Contact() {
                                     <a href="#booking-calendar" className="btn btn-primary" style={{ padding: '12px 28px', fontSize: '0.95rem' }}>
                                         Book a Call <span className="arr">→</span>
                                     </a>
-                                    <a href="mailto:info@appvertex.in" className="btn btn-secondary" style={{ padding: '12px 26px', fontSize: '0.95rem' }}>
+                                    <a href={`mailto:${studioEmail}`} className="btn btn-secondary" style={{ padding: '12px 26px', fontSize: '0.95rem' }}>
                                         Email Us Directly
                                     </a>
                                 </div>
@@ -247,7 +254,7 @@ export default function Contact() {
                         <div>
                             <div className="commitments-card">
                                 {/* Technical Watermark Background */}
-                                <svg className="commitments-watermark" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1.5">
+                                <svg className="commitments-watermark" aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1.5">
                                     <polygon points="50 3, 90 25, 90 75, 50 97, 10 75, 10 25"/>
                                     <line x1="50" y1="3" x2="50" y2="97"/>
                                     <line x1="10" y1="25" x2="90" y2="75"/>
@@ -256,7 +263,7 @@ export default function Contact() {
         
                                 <div className="commitments-header">
                                     <span className="commitments-eyebrow">STUDIO COMMITMENTS</span>
-                                    <h3 className="commitments-title">What you can expect:</h3>
+                                    <h2 className="commitments-title">What you can expect:</h2>
                                 </div>
         
                                 <div className="commitments-list">
@@ -302,17 +309,39 @@ export default function Contact() {
                     </div>
         
                     {/* Intake Option Switcher Tabs */}
-                    <div className="intake-tabs-bar">
-                        <button type="button" className={`intake-tab-btn ${activeTab === 'calendar' ? 'active' : ''}`} id="tabCalendarBtn" onClick={() => setActiveTab('calendar')}>
-                            <i className="fa-solid fa-calendar-check"></i> 30-Min Discovery Call
+                    <div className="intake-tabs-bar" role="tablist" aria-label="Contact intake mode">
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTab === 'calendar'}
+                            aria-controls="calendarPanel"
+                            className={`intake-tab-btn ${activeTab === 'calendar' ? 'active' : ''}`}
+                            id="tabCalendarBtn"
+                            onClick={() => setActiveTab('calendar')}
+                        >
+                            <i className="fa-solid fa-calendar-check" aria-hidden="true"></i> 30-Min Discovery Call
                         </button>
-                        <button type="button" className={`intake-tab-btn ${activeTab === 'proposal' ? 'active' : ''}`} id="tabProposalBtn" onClick={() => setActiveTab('proposal')}>
-                            <i className="fa-solid fa-paper-plane"></i> Direct Project Proposal
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTab === 'proposal'}
+                            aria-controls="proposalPanel"
+                            className={`intake-tab-btn ${activeTab === 'proposal' ? 'active' : ''}`}
+                            id="tabProposalBtn"
+                            onClick={() => setActiveTab('proposal')}
+                        >
+                            <i className="fa-solid fa-paper-plane" aria-hidden="true"></i> Direct Project Proposal
                         </button>
                     </div>
         
                     {/* Panel A: Founder Diagnostic Session (Option 4 - Human Studio Style) */}
-                    <div className={`intake-panel ${activeTab === 'calendar' ? 'active' : ''}`} id="calendarPanel">
+                    <div
+                        className={`intake-panel ${activeTab === 'calendar' ? 'active' : ''}`}
+                        id="calendarPanel"
+                        role="tabpanel"
+                        aria-labelledby="tabCalendarBtn"
+                        hidden={activeTab !== 'calendar'}
+                    >
                         <div className="founder-diag-card">
                             {/* Top Founder Header */}
                             <div className="founder-diag-header">
@@ -358,7 +387,13 @@ export default function Contact() {
                     </div>
 
                     {/* Panel B: Interactive Project Estimator & Proposal Form (Cloud Synced) */}
-                    <div className={`intake-panel ${activeTab === 'proposal' ? 'active' : ''}`} id="proposalPanel">
+                    <div
+                        className={`intake-panel ${activeTab === 'proposal' ? 'active' : ''}`}
+                        id="proposalPanel"
+                        role="tabpanel"
+                        aria-labelledby="tabProposalBtn"
+                        hidden={activeTab !== 'proposal'}
+                    >
                         <div className="intake-form-wrapper">
                             <div style={{ marginBottom: '1.75rem' }}>
                                 <span className="contact-eyebrow">PROJECT ESTIMATOR &amp; INTAKE</span>
@@ -370,22 +405,22 @@ export default function Contact() {
                                 <div className="form-grid-2">
                                     <div className="form-group">
                                         <label className="form-label" htmlFor="contactName">Your Name</label>
-                                        <input type="text" id="contactName" name="name" className="form-control" placeholder="John Doe" value={formData.name} onChange={handleInputChange} required />
+                                        <input type="text" id="contactName" name="name" className="form-control" placeholder="John Doe" value={formData.name} onChange={handleInputChange} autoComplete="name" required />
                                     </div>
                                     <div className="form-group">
                                         <label className="form-label" htmlFor="contactEmail">Work Email</label>
-                                        <input type="email" id="contactEmail" name="email" className="form-control" placeholder="john@company.com" value={formData.email} onChange={handleInputChange} required />
+                                        <input type="email" id="contactEmail" name="email" className="form-control" placeholder="john@company.com" value={formData.email} onChange={handleInputChange} autoComplete="email" spellCheck={false} required />
                                     </div>
                                 </div>
 
                                 <div className="form-grid-2">
                                     <div className="form-group">
                                         <label className="form-label" htmlFor="contactPhone">Phone / WhatsApp</label>
-                                        <input type="tel" id="contactPhone" name="phone" className="form-control" placeholder="+91 93229 71253" value={formData.phone} onChange={handleInputChange} />
+                                        <input type="tel" id="contactPhone" name="phone" className="form-control" placeholder="+91 93229 71253" value={formData.phone} onChange={handleInputChange} autoComplete="tel" />
                                     </div>
                                     <div className="form-group">
                                         <label className="form-label" htmlFor="contactCompany">Company / Organization</label>
-                                        <input type="text" id="contactCompany" name="company" className="form-control" placeholder="Acme Studio" value={formData.company} onChange={handleInputChange} />
+                                        <input type="text" id="contactCompany" name="company" className="form-control" placeholder="Acme Studio" value={formData.company} onChange={handleInputChange} autoComplete="organization" />
                                     </div>
                                 </div>
         
@@ -432,15 +467,15 @@ export default function Contact() {
                                 </div>
 
                                 {submitStatus === 'success' && (
-                                    <div style={{ padding: '1rem 1.25rem', marginBottom: '1.25rem', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#10B981', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                        <i className="fa-solid fa-circle-check"></i>
+                                    <div role="status" aria-live="polite" style={{ padding: '1rem 1.25rem', marginBottom: '1.25rem', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#10B981', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                        <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
                                         <span>Thank you! Your project proposal has been received. We will analyze your requirements and reach out within 24 hours.</span>
                                     </div>
                                 )}
                                 {submitStatus === 'error' && (
-                                    <div style={{ padding: '1rem 1.25rem', marginBottom: '1.25rem', borderRadius: '12px', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#EF4444', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                        <i className="fa-solid fa-triangle-exclamation"></i>
-                                        <span>Unable to send proposal right now. Please message us directly at info@appvertex.in or on WhatsApp.</span>
+                                    <div role="status" aria-live="polite" style={{ padding: '1rem 1.25rem', marginBottom: '1.25rem', borderRadius: '12px', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#EF4444', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                        <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                        <span>Unable to send proposal right now. Please message us directly at {studioEmail} or on WhatsApp.</span>
                                     </div>
                                 )}
 
@@ -485,8 +520,22 @@ export default function Contact() {
                             {CONVERSATION_STEPS.map((step, idx) => (
                                 <div
                                     key={step.num}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-pressed={activeCol === idx}
                                     className={`anidea-col ${activeCol === idx ? 'is-active' : ''}`}
                                     onClick={() => setActiveCol(idx)}
+                                    onFocus={() => {
+                                        setIsColPaused(true);
+                                        setActiveCol(idx);
+                                    }}
+                                    onBlur={() => setIsColPaused(false)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            setActiveCol(idx);
+                                        }
+                                    }}
                                     onMouseEnter={() => {
                                         setIsColPaused(true);
                                         setActiveCol(idx);

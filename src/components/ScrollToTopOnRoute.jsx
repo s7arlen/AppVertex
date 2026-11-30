@@ -1,17 +1,29 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+function getScrollBehavior() {
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return 'auto';
+  }
+  return 'smooth';
+}
+
 export default function ScrollToTopOnRoute() {
-  const { pathname, hash } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
+  const skipNextHashScrollRef = useRef(false);
 
   useEffect(() => {
     if (hash) {
+      if (skipNextHashScrollRef.current) {
+        skipNextHashScrollRef.current = false;
+        return;
+      }
       const timer = setTimeout(() => {
         try {
           const element = document.querySelector(hash);
           if (element) {
-            element.scrollIntoView({ behavior: 'smooth' });
+            element.scrollIntoView({ behavior: getScrollBehavior() });
           }
         } catch (e) {
           // ignore invalid selector
@@ -34,9 +46,10 @@ export default function ScrollToTopOnRoute() {
         const targetElement = document.querySelector(targetHash);
         if (targetElement) {
           e.preventDefault();
-          targetElement.scrollIntoView({ behavior: 'smooth' });
+          targetElement.scrollIntoView({ behavior: getScrollBehavior() });
           if (window.location.hash !== targetHash) {
-            navigate({ pathname, hash: targetHash }, { replace: true });
+            skipNextHashScrollRef.current = true;
+            navigate({ pathname, search, hash: targetHash }, { replace: true });
           }
         } else if (
           targetHash === '#contact' ||
@@ -54,7 +67,7 @@ export default function ScrollToTopOnRoute() {
 
     document.addEventListener('click', handleAnchorClick);
     return () => document.removeEventListener('click', handleAnchorClick);
-  }, [navigate, pathname]);
+  }, [navigate, pathname, search]);
 
   return null;
 }

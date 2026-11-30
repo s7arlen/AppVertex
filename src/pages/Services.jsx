@@ -224,6 +224,7 @@ export default function Services() {
                 type="button"
                 role="tab"
                 aria-selected={activeCategory === tab.id}
+                aria-controls="services-grid-panel"
                 className={`minimal-filter-btn ${activeCategory === tab.id ? 'active' : ''}`}
                 onClick={() => setActiveCategory(tab.id)}
               >
@@ -232,7 +233,7 @@ export default function Services() {
             ))}
           </div>
 
-          <div className="minimal-services-grid">
+          <div className="minimal-services-grid" id="services-grid-panel" role="tabpanel" aria-label="Services list">
             {SERVICES
               .filter((srv) => activeCategory === 'all' || srv.categoryGroup === activeCategory)
               .map((srv) => (

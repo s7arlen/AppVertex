@@ -76,7 +76,7 @@ export default function Terms() {
             </p>
           </section>
 
-          <div style={{ marginTop: '1rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem', display: 'flex', gap: '1rem' }}>
+          <div style={{ marginTop: '1rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <Link to="/" className="btn btn-secondary">Return Home</Link>
             <Link to="/contact" className="btn btn-primary">Book a Discovery Call <span className="arr">→</span></Link>
           </div>

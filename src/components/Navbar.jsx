@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { assetUrl } from '../utils/assetHelper';
@@ -6,8 +6,12 @@ import { assetUrl } from '../utils/assetHelper';
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark } = useTheme();
   const location = useLocation();
+  const drawerOverlayRef = useRef(null);
+  const menuBtnRef = useRef(null);
+  const drawerCloseRef = useRef(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -24,13 +28,22 @@ export default function Navbar() {
     };
   }, []);
 
-  // Lock body scroll when drawer is open
+  // Lock body scroll, manage inert/focus when drawer toggles
   useEffect(() => {
+    const overlay = drawerOverlayRef.current;
+    if (overlay) {
+      overlay.inert = !drawerOpen;
+    }
     if (drawerOpen) {
       document.body.style.overflow = 'hidden';
+      drawerCloseRef.current?.focus();
     } else {
       document.body.style.overflow = '';
+      if (wasOpenRef.current) {
+        menuBtnRef.current?.focus();
+      }
     }
+    wasOpenRef.current = drawerOpen;
     return () => {
       document.body.style.overflow = '';
     };
@@ -99,12 +112,14 @@ export default function Navbar() {
             {/* Actions: Dark Mode Toggle + Book a Call CTA */}
             <div className="header-actions">
               <button
+                type="button"
                 className="theme-toggle-btn"
                 id="themeToggle"
                 aria-label="Toggle dark mode"
+                aria-pressed={isDark}
                 onClick={toggleTheme}
               >
-                <i className={`fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}`} id="themeIcon"></i>
+                <i className={`fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}`} id="themeIcon" aria-hidden="true"></i>
               </button>
               {location.pathname === '/' || location.pathname === '/index.html' ? (
                 <a href="#contact" className="nav-cta-btn">Book a Call</a>
@@ -115,10 +130,13 @@ export default function Navbar() {
 
             {/* Mobile Hamburger Button */}
             <button
+              ref={menuBtnRef}
+              type="button"
               className={`hamburger-btn ${drawerOpen ? 'open active' : ''}`}
               id="mobileMenuBtn"
               aria-label="Toggle Navigation Menu"
               aria-expanded={drawerOpen}
+              aria-controls="mobileDrawer"
               onClick={() => setDrawerOpen((prev) => !prev)}
             >
               <span></span>
@@ -131,13 +149,15 @@ export default function Navbar() {
 
       {/* Dynamic Glass Island Mobile Navigation */}
       <div
+        ref={drawerOverlayRef}
         className={`mobile-island-overlay ${drawerOpen ? 'open' : ''}`}
         id="mobileDrawerOverlay"
+        aria-hidden={!drawerOpen}
         onClick={(e) => {
           if (e.target.id === 'mobileDrawerOverlay') setDrawerOpen(false);
         }}
       >
-        <div className={`mobile-glass-island ${drawerOpen ? 'open' : ''}`} id="mobileDrawer">
+        <div className={`mobile-glass-island ${drawerOpen ? 'open' : ''}`} id="mobileDrawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
           {/* Clean Studio Header */}
           <div className="island-header">
             <div className="island-brand">
@@ -145,12 +165,14 @@ export default function Navbar() {
               <span className="island-brand-name">AppVertex</span>
             </div>
             <button
+              ref={drawerCloseRef}
+              type="button"
               className="island-close-btn"
               id="mobileDrawerClose"
               aria-label="Close Navigation Menu"
               onClick={() => setDrawerOpen(false)}
             >
-              <i className="fa-solid fa-xmark"></i>
+              <i className="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
           </div>
 
@@ -174,12 +196,14 @@ export default function Navbar() {
           <div className="island-footer">
             <div className="island-footer-actions">
               <button
+                type="button"
                 className="island-theme-toggle"
                 id="drawerThemeToggle"
                 aria-label="Toggle theme"
+                aria-pressed={isDark}
                 onClick={toggleTheme}
               >
-                <i className={`fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}`} id="drawerThemeIcon"></i>
+                <i className={`fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}`} id="drawerThemeIcon" aria-hidden="true"></i>
                 <span>{isDark ? 'Light' : 'Dark'}</span>
               </button>
 

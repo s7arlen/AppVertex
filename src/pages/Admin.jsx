@@ -85,13 +85,42 @@ function dispatchAdminAction(code, el, e) {
 export default function Admin() {
   useEffect(() => {
     // Zero-flash theme initialization for admin
-    const savedTheme = localStorage.getItem('appvertex-theme') || 'light';
+    let savedTheme = 'light';
+    try {
+      savedTheme = localStorage.getItem('appvertex-theme') || 'light';
+    } catch (e) {}
+    if (savedTheme !== 'dark' && savedTheme !== 'light') savedTheme = 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
+    const csMeta = document.querySelector('meta[name="color-scheme"]');
+    if (csMeta) csMeta.setAttribute('content', savedTheme);
 
     const handleClick = (e) => {
       const el = e.target.closest('[data-onclick]');
       if (el) {
+        if (el.tagName === 'A') e.preventDefault();
         dispatchAdminAction(el.getAttribute('data-onclick'), el, e);
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        const activeModal = document.querySelector('.modal-overlay.active');
+        if (activeModal && typeof window.closeModal === 'function') {
+          window.closeModal(activeModal.id);
+          return;
+        }
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar?.classList.contains('open') && typeof window.toggleSidebar === 'function') {
+          window.toggleSidebar(false);
+          return;
+        }
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        const card = e.target.closest('.stat-card[data-onclick]');
+        if (card) {
+          e.preventDefault();
+          dispatchAdminAction(card.getAttribute('data-onclick'), card, e);
+        }
       }
     };
 
@@ -118,6 +147,7 @@ export default function Admin() {
     };
 
     document.addEventListener('click', handleClick);
+    document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('submit', handleSubmit);
     document.addEventListener('input', handleInput);
     document.addEventListener('change', handleChange);
@@ -134,6 +164,7 @@ export default function Admin() {
 
     return () => {
       document.removeEventListener('click', handleClick);
+      document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('submit', handleSubmit);
       document.removeEventListener('input', handleInput);
       document.removeEventListener('change', handleChange);
@@ -154,42 +185,41 @@ export default function Admin() {
                 <p className="login-subtitle" id="authSubtitle">Enter your credentials to access the admin console</p>
             </div>
             
-            <form className="login-form" id="loginForm" data-onsubmit="handleAuthSubmit(event)" onSubmit={(e) => { e.preventDefault(); if (typeof window.handleAuthSubmit === 'function') window.handleAuthSubmit(e); }}>
+            <form className="login-form" id="loginForm" data-onsubmit="handleAuthSubmit(event)">
                 <div className="form-group">
                     <label className="form-label" htmlFor="loginEmail">Email Address</label>
                     <div className="login-input-wrap">
-                        <i className="fas fa-envelope"></i>
-                        <input type="email" id="loginEmail" placeholder="admin@appvertex.in" autoComplete="username" required />
+                        <i className="fas fa-envelope" aria-hidden="true"></i>
+                        <input type="email" id="loginEmail" placeholder="admin@appvertex.in" autoComplete="username" spellCheck={false} required />
                     </div>
                 </div>
                 <div className="form-group">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                         <label className="form-label" htmlFor="loginPassword" style={{ marginBottom: '0' }}>Password</label>
-                        <button type="button" id="forgotPassLink" data-onclick="handleForgotPassword()" onClick={() => { if (typeof window.handleForgotPassword === 'function') window.handleForgotPassword(); }} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit', padding: '0', textDecoration: 'underline' }}>Forgot Password?</button>
+                        <button type="button" id="forgotPassLink" data-onclick="handleForgotPassword()" style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit', padding: '0', textDecoration: 'underline' }}>Forgot Password?</button>
                     </div>
                     <div className="login-input-wrap">
-                        <i className="fas fa-lock"></i>
+                        <i className="fas fa-lock" aria-hidden="true"></i>
                         <input type="password" id="loginPassword" placeholder="••••••••" autoComplete="current-password" required />
-                        <button type="button" className="password-toggle-btn" data-onclick="togglePasswordVisibility()" onClick={() => { if (typeof window.togglePasswordVisibility === 'function') window.togglePasswordVisibility(); }} aria-label="Toggle password visibility">
-                            <i className="fas fa-eye" id="passwordToggleIcon"></i>
+                        <button type="button" id="passwordToggleBtn" className="password-toggle-btn" data-onclick="togglePasswordVisibility()" aria-label="Show password" aria-pressed="false">
+                            <i className="fas fa-eye" id="passwordToggleIcon" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
                 
-                <div className="login-error" id="loginError">
-                    <i className="fas fa-exclamation-circle"></i> <span id="loginErrorMsg"></span>
+                <div className="login-error" id="loginError" role="alert">
+                    <i className="fas fa-exclamation-circle" aria-hidden="true"></i> <span id="loginErrorMsg"></span>
                 </div>
 
                 <button type="submit" className="login-btn" id="loginBtn">
                     <span id="loginBtnText">Sign In</span>
-                    <i className="fas fa-arrow-right" id="loginBtnIcon"></i>
+                    <i className="fas fa-arrow-right" id="loginBtnIcon" aria-hidden="true"></i>
                 </button>
                       <button 
                           type="button" 
                           id="quickLocalBtn" 
                           className="btn" 
                           data-onclick="handleLocalMode(false)"
-                          onClick={() => { if (typeof window.handleLocalMode === 'function') window.handleLocalMode(false); }}
                           style={{
                               width: '100%',
                               marginTop: '0.85rem',
@@ -233,11 +263,11 @@ export default function Admin() {
             <span>AppVertex <strong>Studio</strong></span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <button className="theme-toggle-btn" id="mobileThemeToggle" data-onclick="toggleAdminTheme()" aria-label="Toggle Theme" title="Toggle Theme" style={{ width: '32px', height: '32px' }}>
-                <i className="fas fa-moon" id="mobileThemeIcon"></i>
+            <button type="button" className="theme-toggle-btn" id="mobileThemeToggle" data-onclick="toggleAdminTheme()" aria-label="Toggle Theme" title="Toggle Theme" style={{ width: '32px', height: '32px' }}>
+                <i className="fas fa-moon" id="mobileThemeIcon" aria-hidden="true"></i>
             </button>
-            <button className="mobile-menu-btn" id="mobileMenuBtn" data-onclick="toggleSidebar()" aria-label="Toggle Navigation">
-                <i className="fas fa-bars"></i>
+            <button type="button" className="mobile-menu-btn" id="mobileMenuBtn" data-onclick="toggleSidebar()" aria-label="Toggle Navigation">
+                <i className="fas fa-bars" aria-hidden="true"></i>
             </button>
         </div>
     </div>
@@ -254,44 +284,44 @@ export default function Admin() {
                         <img src={assetUrl("/logo.png")} alt="AppVertex Logo" />
                         AppVertex <span>Studio</span>
                     </div>
-                    <button className="close-sidebar-btn" data-onclick="toggleSidebar(false)" aria-label="Close Sidebar">&times;</button>
+                    <button type="button" className="close-sidebar-btn" data-onclick="toggleSidebar(false)" aria-label="Close Sidebar">&times;</button>
                 </div>
 
                 <div className="nav-section">
                     <div className="nav-title">WORKSPACE &amp; INTAKE</div>
-                    <a className="nav-item active" data-onclick="showSection('dashboard')">
-                        <div className="nav-item-left"><i className="fas fa-home"></i> Home</div>
+                    <a href="#dashboard" className="nav-item active" data-onclick="showSection('dashboard')">
+                        <div className="nav-item-left"><i className="fas fa-home" aria-hidden="true"></i> Home</div>
                     </a>
-                    <a className="nav-item" data-onclick="showSection('appointments')">
-                        <div className="nav-item-left"><i className="fas fa-calendar-check"></i> Discovery Calls</div>
+                    <a href="#appointments" className="nav-item" data-onclick="showSection('appointments')">
+                        <div className="nav-item-left"><i className="fas fa-calendar-check" aria-hidden="true"></i> Discovery Calls</div>
                         <span className="nav-badge" id="badgeAppointmentsCount">0</span>
                     </a>
-                    <a className="nav-item" data-onclick="showSection('inquiries')">
-                        <div className="nav-item-left"><i className="fas fa-inbox"></i> Inquiries</div>
+                    <a href="#inquiries" className="nav-item" data-onclick="showSection('inquiries')">
+                        <div className="nav-item-left"><i className="fas fa-inbox" aria-hidden="true"></i> Inquiries</div>
                         <span className="nav-badge" id="badgeInquiriesCount">0</span>
                     </a>
-                    <a className="nav-item" data-onclick="showSection('applications')">
-                        <div className="nav-item-left"><i className="fas fa-graduation-cap"></i> Upskill Intake</div>
+                    <a href="#applications" className="nav-item" data-onclick="showSection('applications')">
+                        <div className="nav-item-left"><i className="fas fa-graduation-cap" aria-hidden="true"></i> Upskill Intake</div>
                         <span className="nav-badge" id="badgeApplicationsCount">0</span>
                     </a>
                 </div>
 
                 <div className="nav-section">
                     <div className="nav-title">CONTENT &amp; PORTFOLIO</div>
-                    <a className="nav-item" data-onclick="showSection('projects')">
-                        <div className="nav-item-left"><i className="fas fa-briefcase"></i> Projects</div>
+                    <a href="#projects" className="nav-item" data-onclick="showSection('projects')">
+                        <div className="nav-item-left"><i className="fas fa-briefcase" aria-hidden="true"></i> Projects</div>
                         <span className="nav-badge" id="badgeProjectsCount">0</span>
                     </a>
-                    <a className="nav-item" data-onclick="showSection('testimonials')">
-                        <div className="nav-item-left"><i className="fas fa-quote-left"></i> Testimonials</div>
+                    <a href="#testimonials" className="nav-item" data-onclick="showSection('testimonials')">
+                        <div className="nav-item-left"><i className="fas fa-quote-left" aria-hidden="true"></i> Testimonials</div>
                         <span className="nav-badge" id="badgeTestimonialsCount">0</span>
                     </a>
                 </div>
 
                 <div className="nav-section">
                     <div className="nav-title">CONFIGURATION</div>
-                    <a className="nav-item" data-onclick="showSection('settings')">
-                        <div className="nav-item-left"><i className="fas fa-sliders-h"></i> Studio Settings &amp; Backup</div>
+                    <a href="#settings" className="nav-item" data-onclick="showSection('settings')">
+                        <div className="nav-item-left"><i className="fas fa-sliders-h" aria-hidden="true"></i> Studio Settings &amp; Backup</div>
                     </a>
                 </div>
 
@@ -312,10 +342,10 @@ export default function Admin() {
                         </div>
                     </div>
                     <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
-                        <button className="theme-toggle-btn" id="sidebarThemeToggle" data-onclick="toggleAdminTheme()" aria-label="Toggle Theme" title="Toggle Theme" style={{ flex: '1', width: 'auto', height: '34px', fontSize: '0.8rem', fontWeight: '700', gap: '0.4rem' }}>
-                            <i className="fas fa-moon" id="sidebarThemeIcon"></i> <span id="sidebarThemeText">Dark Mode</span>
+                        <button type="button" className="theme-toggle-btn" id="sidebarThemeToggle" data-onclick="toggleAdminTheme()" aria-label="Toggle Theme" title="Toggle Theme" style={{ flex: '1', width: 'auto', height: '34px', fontSize: '0.8rem', fontWeight: '700', gap: '0.4rem' }}>
+                            <i className="fas fa-moon" id="sidebarThemeIcon" aria-hidden="true"></i> <span id="sidebarThemeText">Dark Mode</span>
                         </button>
-                        <button className="logout-btn" data-onclick="handleLogout()" style={{ margin: '0' }}><i className="fas fa-sign-out-alt"></i> Sign Out</button>
+                        <button type="button" className="logout-btn" data-onclick="handleLogout()" style={{ margin: '0' }}><i className="fas fa-sign-out-alt" aria-hidden="true"></i> Sign Out</button>
                     </div>
                 </div>
             </aside>
@@ -337,8 +367,8 @@ export default function Admin() {
                         </div>
                     </div>
                     <div className="banner-right" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                        <button className="theme-toggle-btn" id="desktopThemeToggle" data-onclick="toggleAdminTheme()" aria-label="Toggle Theme" title="Toggle Dark/Light Mode">
-                            <i className="fas fa-moon" id="desktopThemeIcon"></i>
+                        <button type="button" className="theme-toggle-btn" id="desktopThemeToggle" data-onclick="toggleAdminTheme()" aria-label="Toggle Theme" title="Toggle Dark/Light Mode">
+                            <i className="fas fa-moon" id="desktopThemeIcon" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -353,8 +383,8 @@ export default function Admin() {
                             <p className="header-subtitle">Performance, content inventory, and project intake pipeline</p>
                         </div>
                         <div className="header-actions">
-                            <button className="btn btn-secondary" data-onclick="seedDefaultData()"><i className="fas fa-sync-alt"></i> Seed Content</button>
-                            <button className="btn btn-primary" data-onclick="openProjectModal()"><i className="fas fa-plus"></i> New Project</button>
+                            <button type="button" className="btn btn-secondary" data-onclick="seedDefaultData()"><i className="fas fa-sync-alt" aria-hidden="true"></i> Seed Content</button>
+                            <button type="button" className="btn btn-primary" data-onclick="openProjectModal()"><i className="fas fa-plus" aria-hidden="true"></i> New Project</button>
                         </div>
                     </div>
 
@@ -363,7 +393,7 @@ export default function Admin() {
                         <div className="stat-card">
                             <div className="stat-card-top">
                                 <span className="stat-label">PROJECTS</span>
-                                <div className="stat-icon"><i className="fas fa-briefcase"></i></div>
+                                <div className="stat-icon"><i className="fas fa-briefcase" aria-hidden="true"></i></div>
                             </div>
                             <div className="stat-value" id="statProjects">0</div>
                             <div className="stat-desc">Case studies &amp; launches</div>
@@ -371,7 +401,7 @@ export default function Admin() {
                         <div className="stat-card">
                             <div className="stat-card-top">
                                 <span className="stat-label">TESTIMONIALS</span>
-                                <div className="stat-icon"><i className="fas fa-quote-left"></i></div>
+                                <div className="stat-icon"><i className="fas fa-quote-left" aria-hidden="true"></i></div>
                             </div>
                             <div className="stat-value" id="statTestimonials">0</div>
                             <div className="stat-desc">Client reviews &amp; ratings</div>
@@ -379,23 +409,23 @@ export default function Admin() {
                         <div className="stat-card">
                             <div className="stat-card-top">
                                 <span className="stat-label">INQUIRIES</span>
-                                <div className="stat-icon"><i className="fas fa-inbox"></i></div>
+                                <div className="stat-icon"><i className="fas fa-inbox" aria-hidden="true"></i></div>
                             </div>
                             <div className="stat-value" id="statInquiries">0</div>
                             <div className="stat-desc">Incoming client proposals</div>
                         </div>
-                        <div className="stat-card" data-onclick="showSection('appointments')" style={{ cursor: 'pointer' }}>
+                        <div className="stat-card" role="button" tabIndex={0} data-onclick="showSection('appointments')" style={{ cursor: 'pointer' }}>
                             <div className="stat-card-top">
                                 <span className="stat-label">DISCOVERY CALLS</span>
-                                <div className="stat-icon" style={{ color: 'var(--primary)' }}><i className="fas fa-calendar-check"></i></div>
+                                <div className="stat-icon" style={{ color: 'var(--primary)' }}><i className="fas fa-calendar-check" aria-hidden="true"></i></div>
                             </div>
                             <div className="stat-value" id="statAppointments">0</div>
                             <div className="stat-desc">30-min strategy sessions</div>
                         </div>
-                        <div className="stat-card" data-onclick="showSection('applications')" style={{ cursor: 'pointer' }}>
+                        <div className="stat-card" role="button" tabIndex={0} data-onclick="showSection('applications')" style={{ cursor: 'pointer' }}>
                             <div className="stat-card-top">
                                 <span className="stat-label">UPSKILL APPLICANTS</span>
-                                <div className="stat-icon"><i className="fas fa-graduation-cap"></i></div>
+                                <div className="stat-icon"><i className="fas fa-graduation-cap" aria-hidden="true"></i></div>
                             </div>
                             <div className="stat-value" id="statApplications">0</div>
                             <div className="stat-desc">Mentorship candidates</div>
@@ -686,11 +716,11 @@ export default function Admin() {
     {/* ═══════════════════════════════════════════
          PROJECT MODAL
          ═══════════════════════════════════════════ */}
-    <div className="modal-overlay" id="projectModal" data-onclick="if(event.target===this)closeModal('projectModal')">
+    <div className="modal-overlay" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle" data-onclick="if(event.target===this)closeModal('projectModal')">
         <div className="modal">
             <div className="modal-header">
                 <h3 id="projectModalTitle">Add Project</h3>
-                <button className="modal-close-btn" data-onclick="closeModal('projectModal')">&times;</button>
+                <button type="button" className="modal-close-btn" aria-label="Close modal" data-onclick="closeModal('projectModal')">&times;</button>
             </div>
             <div className="modal-body">
                 <input type="hidden" id="projectId" />
@@ -740,7 +770,7 @@ export default function Admin() {
                             <p style={{ fontWeight: '600', fontSize: '0.88rem' }}>Click to upload screenshot</p>
                             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>PNG, JPG or WebP (Auto-optimized)</span>
                         </div>
-                        <img id="projectPreview" className="upload-preview" style={{ display: 'none' }} alt="Project Preview" />
+                        <img id="projectPreview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" className="upload-preview" style={{ display: 'none' }} alt="Project Preview" />
                     </div>
                     <div id="projectRemoveImageRow" style={{ display: 'none', textAlign: 'right' }}>
                         <button type="button" className="image-remove-btn" data-onclick="removeImage('project')"><i className="fas fa-trash"></i> Remove Image</button>
@@ -757,11 +787,11 @@ export default function Admin() {
     {/* ═══════════════════════════════════════════
          TESTIMONIAL MODAL
          ═══════════════════════════════════════════ */}
-    <div className="modal-overlay" id="testimonialModal" data-onclick="if(event.target===this)closeModal('testimonialModal')">
+    <div className="modal-overlay" id="testimonialModal" role="dialog" aria-modal="true" aria-labelledby="testimonialModalTitle" data-onclick="if(event.target===this)closeModal('testimonialModal')">
         <div className="modal">
             <div className="modal-header">
                 <h3 id="testimonialModalTitle">Add Testimonial</h3>
-                <button className="modal-close-btn" data-onclick="closeModal('testimonialModal')">&times;</button>
+                <button type="button" className="modal-close-btn" aria-label="Close modal" data-onclick="closeModal('testimonialModal')">&times;</button>
             </div>
             <div className="modal-body">
                 <input type="hidden" id="testimonialId" />
@@ -800,7 +830,7 @@ export default function Admin() {
                             <p style={{ fontWeight: '600', fontSize: '0.88rem' }}>Click to upload avatar</p>
                             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Leave empty to use client initials badge</span>
                         </div>
-                        <img id="testimonialPreview" className="upload-preview avatar" style={{ display: 'none' }} alt="Client Avatar" />
+                        <img id="testimonialPreview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" className="upload-preview avatar" style={{ display: 'none' }} alt="Client Avatar" />
                     </div>
                     <div id="testimonialRemoveImageRow" style={{ display: 'none', textAlign: 'right' }}>
                         <button type="button" className="image-remove-btn" data-onclick="removeImage('testimonial')"><i className="fas fa-trash"></i> Remove Avatar</button>
@@ -818,11 +848,11 @@ export default function Admin() {
     {/* ═══════════════════════════════════════════
          APPOINTMENT / DISCOVERY CALL MODAL
          ═══════════════════════════════════════════ */}
-    <div className="modal-overlay" id="appointmentModal" data-onclick="if(event.target===this)closeModal('appointmentModal')">
+    <div className="modal-overlay" id="appointmentModal" role="dialog" aria-modal="true" aria-labelledby="appointmentModalTitle" data-onclick="if(event.target===this)closeModal('appointmentModal')">
         <div className="modal">
             <div className="modal-header">
                 <h3 id="appointmentModalTitle">Schedule Discovery Session</h3>
-                <button className="modal-close-btn" data-onclick="closeModal('appointmentModal')">&times;</button>
+                <button type="button" className="modal-close-btn" aria-label="Close modal" data-onclick="closeModal('appointmentModal')">&times;</button>
             </div>
             <div className="modal-body">
                 <input type="hidden" id="appointmentId" />

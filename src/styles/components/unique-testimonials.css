@@ -45,9 +45,9 @@
 
 /* ─── CONTINUOUS INFINITE MARQUEE TRACK (OPTION 3) ─── */
 .testimonials-marquee-viewport {
-  width: 100vw;
-  margin-left: calc(-50vw + 50%);
-  margin-right: calc(-50vw + 50%);
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
   overflow: hidden;
   position: relative;
   padding: 18px 0 28px;

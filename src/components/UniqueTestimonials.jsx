@@ -127,7 +127,7 @@ export default function UniqueTestimonials() {
                         onError={(e) => { e.currentTarget.src = FALLBACK_AVATARS[1]; }}
                       />
                       <div className="midnight-author-info">
-                        <h4 className="midnight-author-name">{item.name}</h4>
+                        <h3 className="midnight-author-name">{item.name}</h3>
                         <span className="midnight-author-company">{item.role}</span>
                       </div>
                     </div>
@@ -172,7 +172,7 @@ export default function UniqueTestimonials() {
                       <p className="two-tone-quote">"{item.text}"</p>
 
                       <div className="two-tone-author-meta">
-                        <h4 className="two-tone-author-name">{item.name}</h4>
+                        <h3 className="two-tone-author-name">{item.name}</h3>
                         <span className="two-tone-author-role">{item.role}</span>
                       </div>
                     </div>

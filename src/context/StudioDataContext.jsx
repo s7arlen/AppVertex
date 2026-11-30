@@ -324,6 +324,16 @@ export function StudioDataProvider({ children }) {
           const parsed = JSON.parse(cachedT);
           if (Array.isArray(parsed)) setTestimonials(parsed);
         }
+        const cachedI = localStorage.getItem('appvertex_inquiries');
+        if (cachedI) {
+          const parsed = JSON.parse(cachedI);
+          if (Array.isArray(parsed)) setInquiries(parsed);
+        }
+        const cachedA = localStorage.getItem('appvertex_applications');
+        if (cachedA) {
+          const parsed = JSON.parse(cachedA);
+          if (Array.isArray(parsed)) setApplications(parsed);
+        }
       } catch (err) {}
     };
 
@@ -337,7 +347,7 @@ export function StudioDataProvider({ children }) {
     };
   }, []);
 
-  // ─── MUTATION ACTIONS (WIRED TO LOCALSTORAGE, BROADCAST, AND FIRESTORE) ───
+  // ─── MUTATION ACTIONS (LOCALSTORAGE + BROADCASTCHANNEL SYNC) ───
 
   const submitInquiry = useCallback(async (formData) => {
     const inq = {

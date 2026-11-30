@@ -124,6 +124,13 @@ export default function Home() {
     return () => clearInterval(timer);
   }, [projects.length, isAnimating, isCarouselPaused]);
 
+  useEffect(() => {
+    setActiveIndex((prev) => {
+      if (!projects.length) return 0;
+      return prev >= projects.length ? projects.length - 1 : prev;
+    });
+  }, [projects.length]);
+
   const goToProject = (idx) => {
     if (projects.length === 0) return;
     setIsAnimating(true);
@@ -572,6 +579,16 @@ export default function Home() {
                 setIsCarouselPaused(false);
               }
             }}
+            onKeyDown={(e) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                goToProject(activeIndex + 1);
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                goToProject(activeIndex - 1);
+              }
+            }}
             onMouseDown={(e) => {
               dragInfoRef.current = { isDragging: true, startX: e.clientX, hasMoved: false };
             }}
@@ -777,36 +794,38 @@ export default function Home() {
                   <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
                 </a>
               )}
-              {secondaryProjectUrl.startsWith('/') && !secondaryProjectUrl.startsWith('//') ? (
-                <Link
-                  to={secondaryProjectUrl}
-                  className="fan-action-btn fan-action-secondary"
-                  id="fanSecondaryBtn"
-                >
-                  <span>Start Similar Project</span>
-                  <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
-                </Link>
-              ) : /^https?:\/\//i.test(secondaryProjectUrl) ? (
-                <a
-                  href={secondaryProjectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="fan-action-btn fan-action-secondary"
-                  id="fanSecondaryBtn"
-                >
-                  <span>Start Similar Project</span>
-                  <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
-                </a>
-              ) : (
-                <a
-                  href={secondaryProjectUrl}
-                  className="fan-action-btn fan-action-secondary"
-                  id="fanSecondaryBtn"
-                >
-                  <span>Start Similar Project</span>
-                  <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
-                </a>
-              )}
+              {primaryProjectUrl || secondaryProjectUrl !== '#contact' ? (
+                secondaryProjectUrl.startsWith('/') && !secondaryProjectUrl.startsWith('//') ? (
+                  <Link
+                    to={secondaryProjectUrl}
+                    className="fan-action-btn fan-action-secondary"
+                    id="fanSecondaryBtn"
+                  >
+                    <span>Start Similar Project</span>
+                    <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
+                  </Link>
+                ) : /^https?:\/\//i.test(secondaryProjectUrl) ? (
+                  <a
+                    href={secondaryProjectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="fan-action-btn fan-action-secondary"
+                    id="fanSecondaryBtn"
+                  >
+                    <span>Start Similar Project</span>
+                    <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
+                  </a>
+                ) : (
+                  <a
+                    href={secondaryProjectUrl}
+                    className="fan-action-btn fan-action-secondary"
+                    id="fanSecondaryBtn"
+                  >
+                    <span>Start Similar Project</span>
+                    <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
+                  </a>
+                )
+              ) : null}
             </div>
           </div>
 
@@ -815,6 +834,9 @@ export default function Home() {
             {projects.map((proj, idx) => (
               <button
                 key={proj.id || idx}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeIndex}
                 className={`fan-page-dot ${idx === activeIndex ? 'active' : ''}`}
                 aria-label={`Go to project ${idx + 1}: ${proj.title || proj.name || 'Featured Project'}`}
                 onClick={() => goToProject(idx)}
@@ -1056,6 +1078,7 @@ export default function Home() {
                     onChange={handleInputChange}
                     className="form-control"
                     placeholder="Jane Doe"
+                    autoComplete="name"
                     required
                   />
                 </div>
@@ -1070,6 +1093,8 @@ export default function Home() {
                     onChange={handleInputChange}
                     className="form-control"
                     placeholder="jane@company.com"
+                    autoComplete="email"
+                    spellCheck={false}
                     required
                   />
                 </div>
@@ -1126,6 +1151,14 @@ export default function Home() {
                   aria-hidden="true"
                   autoComplete="off"
                 />
+
+                {submitStatus && (
+                  <p className="sr-only" role="status" aria-live="polite" style={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' }}>
+                    {submitStatus === 'success'
+                      ? 'Proposal received. We will review your request and reply within 24 hours.'
+                      : 'Delivery failed. Please try again or contact us directly.'}
+                  </p>
+                )}
 
                 <button
                   type="submit"
