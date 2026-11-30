@@ -1,188 +1,235 @@
 import { assetUrl } from '../utils/assetHelper';
-import React, { useState, useEffect, useId } from 'react';
+import React, { useState } from 'react';
 import { useStudioData, DEFAULT_TESTIMONIALS } from '../context/StudioDataContext';
 import '../styles/components/unique-testimonials.css';
 
-const FALLBACK_AVATARS = [
-  assetUrl('/testimonials/testimonial_alex.jpg'),
-  assetUrl('/testimonials/testimonial_scarlett_highres.jpg'),
-  assetUrl('/testimonials/testimonial_ethan.jpg'),
-  assetUrl('/services/srv-school-portal.jpg')
-];
+function getDeletedTestimonialIds() {
+  try {
+    const raw = localStorage.getItem('appvertex_deleted_testimonials');
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch (e) {
+    return new Set();
+  }
+}
 
-export default function UniqueTestimonials() {
-  const { testimonials } = useStudioData();
-  const baseGradId = useId().replace(/:/g, '');
-  const [marqueePlaying, setMarqueePlaying] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function buildMarqueeRows(dynamicTestimonials) {
+  const deletedIds = getDeletedTestimonialIds();
+  const seenIds = new Set();
+  const seenNames = new Set();
+  const pool = [];
+
+  const pushUnique = (item) => {
+    if (!item || !item.name || !item.text) return;
+    const idKey = item.id ? String(item.id).toLowerCase() : '';
+    const nameKey = String(item.name).trim().toLowerCase();
+    if ((idKey && seenIds.has(idKey)) || seenNames.has(nameKey)) return;
+    if (idKey) seenIds.add(idKey);
+    seenNames.add(nameKey);
+    pool.push(item);
+  };
+
+  if (Array.isArray(dynamicTestimonials)) {
+    dynamicTestimonials.forEach(pushUnique);
+  }
+  DEFAULT_TESTIMONIALS.forEach((item) => {
+    if (!deletedIds.has(item.id)) {
+      pushUnique(item);
+    }
   });
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (e) => setMarqueePlaying(!e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+  const activePool = pool.length > 0 ? pool : DEFAULT_TESTIMONIALS;
 
-  const baseItems = Array.isArray(testimonials) && testimonials.length > 0 ? testimonials : DEFAULT_TESTIMONIALS;
+  // Repeat each group enough times so half the track fills ultra-wide displays before -50% wrap
+  const repeatGroup = (items, minCards = 9) => {
+    if (items.length === 0) return [];
+    const filled = [...items];
+    while (filled.length < minCards) {
+      filled.push(...items);
+    }
+    return filled;
+  };
 
-  // Build a seamless loop track when playing; show unique cards only when paused
-  let displayPool = [...baseItems];
-  while (displayPool.length < 6) {
-    displayPool = [...displayPool, ...baseItems];
+  if (activePool.length < 4) {
+    const reversedPool = activePool.length > 1 ? [...activePool].reverse() : activePool;
+    return {
+      row1: repeatGroup(activePool),
+      row2: repeatGroup(reversedPool)
+    };
   }
-  const marqueeList = marqueePlaying ? [...displayPool, ...displayPool] : baseItems;
+
+  const midpoint = Math.ceil(activePool.length / 2);
+  return {
+    row1: repeatGroup(activePool.slice(0, midpoint)),
+    row2: repeatGroup(activePool.slice(midpoint))
+  };
+}
+
+function TestimonialCard({ item }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const stars = Math.min(5, Math.max(1, Number(item.rating) || 5));
+  const initials =
+    item.initials ||
+    (item.name || 'Client')
+      .split(' ')
+      .filter(Boolean)
+      .map((word) => word[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+  const avatarSrc = item.image ? assetUrl(item.image) : '';
 
   return (
-    <section id="testimonials" className="unique-testimonials-section" aria-label="Client Testimonials">
-      <div className="container">
-        {/* SECTION HEADER MATCHING APPVERTEX DESIGN SYSTEM */}
-        <div className="unique-testimonials-header reveal-on-scroll">
-          <p className="section-eyebrow">
-            <span className="dash"></span> SUCCESS STORIES
-          </p>
-          <h2 className="section-title">
-            Client Testimonials<br />
-            <span className="accent-text">That Speak Volumes.</span>
-          </h2>
-          <p className="section-subtitle">
-            Dive into the tapestry of experiences shared by those who built their platforms with us — where satisfaction finds its voice.
-          </p>
-        </div>
-
-        <div className="testimonials-controls-row">
-          <button
-            type="button"
-            className="marquee-toggle-btn"
-            onClick={() => setMarqueePlaying((prev) => !prev)}
-            aria-label={marqueePlaying ? 'Pause testimonials marquee' : 'Play testimonials marquee'}
-          >
-            <i className={`fa-solid ${marqueePlaying ? 'fa-pause' : 'fa-play'}`} aria-hidden="true"></i>
-            <span>{marqueePlaying ? 'Pause' : 'Play'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* CONTINUOUS INFINITE MARQUEE TRACK (OPTION 3 - IDENTICAL CARD UI) */}
-      <div
-        className={`testimonials-marquee-viewport ${marqueePlaying ? 'is-playing' : 'is-paused'}`}
-        role="region"
-        aria-label="Client Testimonials Carousel"
+    <article className="anidea-testimonial-card">
+      <svg
+        className="anidea-card-watermark"
+        viewBox="0 0 120 120"
+        fill="none"
+        aria-hidden="true"
       >
-        <div className="testimonials-marquee-track">
-          {marqueeList.map((item, idx) => {
-            const cardType = idx % 3;
-            const imgSrc = item.image ? assetUrl(item.image) : FALLBACK_AVATARS[idx % FALLBACK_AVATARS.length];
-            const gradId = `waveBrandGrad-${baseGradId}-${idx}`;
+        <path
+          d="M60 12L104 37.5V88.5L60 114L16 88.5V37.5L60 12Z"
+          stroke="currentColor"
+          strokeWidth="2.2"
+        />
+        <path
+          d="M60 12V63M60 63L104 37.5M60 63L16 37.5"
+          stroke="currentColor"
+          strokeWidth="2.2"
+        />
+      </svg>
 
-            if (cardType === 0) {
-              // CARD 1: Full-Bleed Story Card (Exact UI)
-              return (
-                <article
-                  key={`marquee-${item.id || idx}-${idx}`}
-                  className="asym-card card-video-story"
-                  tabIndex={0}
-                  aria-label={`${item.name} client spotlight`}
-                >
-                  <div className="video-card-media">
-                    <img
-                      src={imgSrc}
-                      alt={`${item.name} - ${item.role}`}
-                      className="video-portrait-img"
-                      loading="lazy"
-                      onError={(e) => { e.currentTarget.src = FALLBACK_AVATARS[0]; }}
-                    />
-                    <div className="video-card-gradient" />
-                  </div>
+      <div className="anidea-card-body">
+        <div className="anidea-card-top">
+          <svg
+            className="anidea-quote-icon"
+            viewBox="0 0 32 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12.8 0H5.6L0 11.4V24h12.8V11.2H6.4L12.8 0Zm19.2 0h-7.2L19.2 11.4V24H32V11.2h-6.4L32 0Z" />
+          </svg>
+          <div className="anidea-card-stars" aria-label={`${stars} out of 5 stars`}>
+            {Array.from({ length: stars }).map((_, sIdx) => (
+              <i key={sIdx} className="fa-solid fa-star" aria-hidden="true"></i>
+            ))}
+          </div>
+        </div>
 
-                  {/* Floating Glass Pill */}
-                  <div className="floating-video-pill" style={{ cursor: 'default' }}>
-                    <div className="pill-meta" style={{ padding: '6px 10px' }}>
-                      <span className="pill-name">{item.name}</span>
-                      <span className="pill-company">{item.role}</span>
-                    </div>
-                  </div>
-                </article>
-              );
-            } else if (cardType === 1) {
-              // CARD 2: Deep Contrast Midnight Editorial Card (Exact UI)
-              return (
-                <article
-                  key={`marquee-${item.id || idx}-${idx}`}
-                  className="asym-card card-midnight-editorial"
-                >
-                  <div className="midnight-glow-accent" />
-                  <div className="midnight-content-wrapper">
-                    <div className="midnight-quote-mark">“</div>
-                    <p className="midnight-quote">{item.text}</p>
+        <p className="anidea-card-quote">&ldquo;{item.text}&rdquo;</p>
+      </div>
 
-                    <div className="midnight-author-row">
-                      <img
-                        src={imgSrc}
-                        alt={item.name}
-                        className="midnight-avatar-img"
-                        loading="lazy"
-                        onError={(e) => { e.currentTarget.src = FALLBACK_AVATARS[1]; }}
-                      />
-                      <div className="midnight-author-info">
-                        <h3 className="midnight-author-name">{item.name}</h3>
-                        <span className="midnight-author-company">{item.role}</span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            } else {
-              // CARD 3: Two-Tone Organic Split Card (Exact UI)
-              return (
-                <article
-                  key={`marquee-${item.id || idx}-${idx}`}
-                  className="asym-card card-two-tone"
-                >
-                  <div className="two-tone-top-media">
-                    <img
-                      src={imgSrc}
-                      alt={item.name}
-                      className="two-tone-portrait"
-                      loading="lazy"
-                      onError={(e) => { e.currentTarget.src = FALLBACK_AVATARS[2]; }}
-                    />
-                  </div>
-
-                  {/* Seamless curved terracotta block */}
-                  <div className="two-tone-bottom-block">
-                    <svg
-                      className="two-tone-wave-seam"
-                      viewBox="0 0 400 36"
-                      preserveAspectRatio="none"
-                      aria-hidden="true"
-                    >
-                      <defs>
-                        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="#ef870d" />
-                          <stop offset="100%" stopColor="#ff5722" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M-2,36 L-2,16 Q85,0 200,16 T402,10 L402,36 Z" fill={`url(#${gradId})`} />
-                    </svg>
-
-                    <div className="two-tone-body">
-                      <p className="two-tone-quote">"{item.text}"</p>
-
-                      <div className="two-tone-author-meta">
-                        <h3 className="two-tone-author-name">{item.name}</h3>
-                        <span className="two-tone-author-role">{item.role}</span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            }
-          })}
+      <div className="anidea-card-footer">
+        {avatarSrc && !imgFailed ? (
+          <img
+            src={avatarSrc}
+            alt={item.name}
+            className="anidea-card-avatar"
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <div className="anidea-card-avatar anidea-card-avatar--initials" aria-hidden="true">
+            {initials}
+          </div>
+        )}
+        <div className="anidea-card-author">
+          <h3 className="anidea-card-name">{item.name}</h3>
+          <span className="anidea-card-role">{item.role}</span>
         </div>
       </div>
+    </article>
+  );
+}
+
+export default function UniqueTestimonials({
+  id = 'testimonials',
+  sectionClassName = '',
+  eyebrow = 'SUCCESS STORIES',
+  title = (
+    <>
+      Client Testimonials<br />
+      <span className="accent-text">That Speak Volumes.</span>
+    </>
+  ),
+  subtitle = 'Dive into the tapestry of experiences shared by those who built their platforms with us — where satisfaction finds its voice.',
+  centered = false,
+  revealHeader = true,
+  children = null
+}) {
+  const { testimonials } = useStudioData();
+  const { row1, row2 } = buildMarqueeRows(testimonials);
+
+  return (
+    <section
+      id={id}
+      className={`unique-testimonials-section ${sectionClassName}`.trim()}
+    >
+      <div className="anidea-testimonials-glow" aria-hidden="true"></div>
+
+      <div className="container">
+        <div
+          className={`unique-testimonials-header ${revealHeader ? 'reveal-on-scroll' : ''} ${
+            centered ? 'unique-testimonials-header--centered' : ''
+          }`.trim()}
+        >
+          <p className="section-eyebrow">
+            {!centered && <span className="dash"></span>} {eyebrow}
+          </p>
+          <h2 className="section-title">{title}</h2>
+          <p className="section-subtitle">{subtitle}</p>
+        </div>
+      </div>
+
+      <div className="anidea-marquee-viewport">
+        {/* Row 1: Continuous Right-to-Left */}
+        <div className="anidea-marquee-row anidea-marquee-row--left">
+          <div className="anidea-marquee-track">
+            <div className="anidea-marquee-group">
+              {row1.map((item, idx) => (
+                <TestimonialCard
+                  key={`row1-a-${item.id || idx}-${idx}`}
+                  item={item}
+                />
+              ))}
+            </div>
+            <div className="anidea-marquee-group" aria-hidden="true">
+              {row1.map((item, idx) => (
+                <TestimonialCard
+                  key={`row1-b-${item.id || idx}-${idx}`}
+                  item={item}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Row 2: Continuous Opposing Left-to-Right */}
+        {row2.length > 0 && (
+          <div className="anidea-marquee-row anidea-marquee-row--right">
+            <div className="anidea-marquee-track">
+              <div className="anidea-marquee-group">
+                {row2.map((item, idx) => (
+                  <TestimonialCard
+                    key={`row2-a-${item.id || idx}-${idx}`}
+                    item={item}
+                  />
+                ))}
+              </div>
+              <div className="anidea-marquee-group" aria-hidden="true">
+                {row2.map((item, idx) => (
+                  <TestimonialCard
+                    key={`row2-b-${item.id || idx}-${idx}`}
+                    item={item}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {children}
     </section>
   );
 }

@@ -1,63 +1,8 @@
 import { assetUrl } from '../utils/assetHelper';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useStudioData } from '../context/StudioDataContext';
+import UniqueTestimonials from '../components/UniqueTestimonials';
 import '../styles/pages/work.css';
-
-const CURATED_TESTIMONIALS = [
-  {
-    id: "loretto-principal",
-    name: "Sr. Mary Thomas",
-    role: "Principal, Loretto Central School (CBSE)",
-    rating: 5,
-    text: "AppVertex built exactly what we needed. The institutional portal handles admissions, fee records, circulars, and parent communication without any fuss. Our staff picked it up immediately.",
-    initials: "SM",
-    image: assetUrl("/services/srv-school-portal.jpg")
-  },
-  {
-    id: "alex-turner",
-    name: "Alex Turner",
-    role: "Founder & CEO, InnovateHub",
-    rating: 5,
-    text: "From architecture to production deployment, AppVertex shipped our complete platform in record time. Median load speed dropped under 800ms, and our conversion rate jumped 38% in the first month.",
-    initials: "AT",
-    image: assetUrl("/testimonials/testimonial_alex.jpg")
-  },
-  {
-    id: "scarlett-rivers",
-    name: "Scarlett Rivers",
-    role: "Product Lead, Synerify",
-    rating: 5,
-    text: "Partnering with AppVertex was a turning point. Having direct access to senior founding engineers instead of account managers meant every architectural decision was crystal clear, rock-solid, and delivered in record time.",
-    initials: "SR",
-    image: assetUrl("/testimonials/testimonial_scarlett_highres.jpg")
-  },
-  {
-    id: "launchpad-lead",
-    name: "LaunchPad Tech Lead",
-    role: "Founder & CTO, Developer Analytics SaaS",
-    rating: 5,
-    text: "Working directly with Leston and Lenstar eliminated all the frustration we usually have with agencies. They challenged our scope where it was unnecessary and delivered an ultra-fast web app in 3 weeks flat.",
-    initials: "LP"
-  },
-  {
-    id: "ethan-knight",
-    name: "Ethan Knight",
-    role: "Co-Founder @Inceptify",
-    rating: 5,
-    text: "AppVertex engineered our high-speed operational systems effortlessly — clean code, instantaneous reactivity, and total ownership from day one.",
-    initials: "EK",
-    image: assetUrl("/testimonials/testimonial_ethan.jpg")
-  },
-  {
-    id: "nf-fashion",
-    name: "NF Fashion Director",
-    role: "Creative Lead, Luxury Boutique",
-    rating: 5,
-    text: "Our boutique e-commerce conversion rates doubled after the redesign. The speed on mobile devices is unbelievable, and the one-tap WhatsApp checkout was exactly what our customers needed.",
-    initials: "NF"
-  }
-];
 
 const CASE_STUDIES = [
   {
@@ -340,72 +285,8 @@ function CaseStudyCard({ study, filter }) {
   );
 }
 
-function getDeletedTestimonialIds() {
-  try {
-    const raw = localStorage.getItem('appvertex_deleted_testimonials');
-    const parsed = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(parsed) ? parsed : []);
-  } catch (e) {
-    return new Set();
-  }
-}
-
-function buildMarqueeRows(dynamicTestimonials, repeatForLoop = true) {
-  const deletedIds = getDeletedTestimonialIds();
-  const seenIds = new Set();
-  const seenNames = new Set();
-  const pool = [];
-
-  const pushUnique = (item) => {
-    if (!item || !item.name || !item.text) return;
-    const idKey = item.id ? String(item.id).toLowerCase() : '';
-    const nameKey = String(item.name).trim().toLowerCase();
-    if ((idKey && seenIds.has(idKey)) || seenNames.has(nameKey)) return;
-    if (idKey) seenIds.add(idKey);
-    seenNames.add(nameKey);
-    pool.push(item);
-  };
-
-  if (Array.isArray(dynamicTestimonials)) {
-    dynamicTestimonials.forEach(pushUnique);
-  }
-  CURATED_TESTIMONIALS.forEach((item) => {
-    if (!deletedIds.has(item.id)) {
-      pushUnique(item);
-    }
-  });
-
-  const activePool = pool.length > 0 ? pool : CURATED_TESTIMONIALS;
-
-  const repeatToFill = (items, minCount = 6) => {
-    if (items.length === 0) return [];
-    if (!repeatForLoop) return items;
-    let filled = [...items];
-    while (filled.length < minCount) {
-      filled = [...filled, ...items];
-    }
-    return filled;
-  };
-
-  if (activePool.length < 4) {
-    return { row1: repeatToFill(activePool), row2: [] };
-  }
-
-  const half = Math.ceil(activePool.length / 2);
-  return {
-    row1: repeatToFill(activePool.slice(0, half)),
-    row2: repeatToFill(activePool.slice(half)),
-  };
-}
-
 export default function Work() {
   const [filter, setFilter] = useState('all');
-  const [marqueePlaying, setMarqueePlaying] = useState(() =>
-    typeof window !== 'undefined'
-      ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : true
-  );
-  const { testimonials: dynamicTestimonials } = useStudioData();
 
   return (
     <div>
@@ -481,116 +362,37 @@ export default function Work() {
           </section>
 
           {/* ═══════════════════════════════════════════════════
-               SECTION 3: VERIFIED CLIENT ENDORSEMENTS (DUAL-TRACK VELOCITY MARQUEE)
+               SECTION 3: VERIFIED CLIENT ENDORSEMENTS (DUAL-TRACK AUTO-MARQUEE)
                ═══════════════════════════════════════════════════ */}
-          {(() => {
-            const { row1, row2 } = buildMarqueeRows(dynamicTestimonials, marqueePlaying);
-
-            const renderCard = (t, idx, keyPrefix) => {
-              const stars = Number(t.rating) || 5;
-              const initials = t.initials || (t.name || 'Client').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-              const avatarSrc = t.image ? assetUrl(t.image) : '';
-
-              return (
-                <div key={`${keyPrefix}-${t.id || idx}-${idx}`} className="marquee-card">
-                  <div className="marquee-card-header">
-                    <div className="testimonial-rating">
-                      {Array.from({ length: stars }).map((_, sIdx) => (
-                        <i key={sIdx} className="fa-solid fa-star"></i>
-                      ))}
-                    </div>
-                  </div>
-                  <p className="testimonial-quote">
-                    &ldquo;{t.text}&rdquo;
-                  </p>
-                  <div className="testimonial-author-row">
-                    {avatarSrc ? (
-                      <img 
-                        src={avatarSrc} 
-                        alt={t.name} 
-                        className="testimonial-avatar"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                          if (e.currentTarget.nextElementSibling) {
-                            e.currentTarget.nextElementSibling.style.display = 'flex';
-                          }
-                        }} 
-                      />
-                    ) : null}
-                    <div className="testimonial-avatar" style={{ display: avatarSrc ? 'none' : 'flex' }}>
-                      {initials}
-                    </div>
-                    <div className="testimonial-author-meta">
-                      <h3 className="testimonial-author-name">{t.name}</h3>
-                      <div className="testimonial-author-role">{t.role}</div>
-                    </div>
-                  </div>
+          <UniqueTestimonials
+            id="client-testimonials"
+            sectionClassName="work-testimonials-section"
+            eyebrow="CLIENT ENDORSEMENTS"
+            title="What Clients Say About Working With Us"
+            subtitle="Direct feedback from school administrators, venture founders, and business owners who rely on our production software daily."
+            centered
+            revealHeader={false}
+          >
+            {/* ═══════════════════════════════════════════════════
+                 SECTION 7: CLOSING EDITORIAL STRIP
+                 ═══════════════════════════════════════════════════ */}
+            <div className="container" style={{ padding: '0 1.5rem' }}>
+              <div className="closing-banner">
+                <h2 className="closing-banner-title">Let&apos;s build your product&apos;s next benchmark.</h2>
+                <p className="closing-banner-desc">
+                  From zero-downtime portals to ultra-fast web applications, we turn ambitious ideas into reliable production software.
+                </p>
+                <div className="closing-banner-actions">
+                  <Link to="/contact#proposalPanel" className="closing-action-primary">
+                    <span>Discuss Your Project</span> <span className="arr">→</span>
+                  </Link>
+                  <Link to="/contact#calendarPanel" className="closing-action-secondary">
+                    <span>Book a Discovery Call</span> <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                  </Link>
                 </div>
-              );
-            };
-
-            return (
-              <section id="client-testimonials" className="work-testimonials-section" aria-label="Client Testimonials">
-                <div className="container testimonials-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 2rem', padding: '0 1.5rem' }}>
-                  <p className="section-eyebrow" style={{ fontSize: '0.78rem', fontWeight: '800', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#EF870D', display: 'inline-block', marginBottom: '0.75rem' }}>CLIENT ENDORSEMENTS</p>
-                  <h2 className="section-title" style={{ fontSize: 'clamp(1.85rem, 3.2vw, 2.75rem)', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 1rem 0', letterSpacing: '-0.02em' }}>What Clients Say About Working With Us</h2>
-                  <p className="section-lead" style={{ fontSize: '1.05rem', lineHeight: '1.65', color: 'var(--text-secondary)', margin: '0' }}>Direct feedback from school administrators, venture founders, and business owners who rely on our production software daily.</p>
-                </div>
-
-                <div className="testimonials-controls-row">
-                  <button
-                    type="button"
-                    className="marquee-toggle-btn"
-                    onClick={() => setMarqueePlaying((prev) => !prev)}
-                  >
-                    <i className={`fa-solid ${marqueePlaying ? 'fa-pause' : 'fa-play'}`} aria-hidden="true"></i>
-                    <span>{marqueePlaying ? 'Pause marquee' : 'Play marquee'}</span>
-                  </button>
-                </div>
-
-                {/* Dual-Track Velocity Marquee */}
-                <div className={`testimonials-marquee-wrapper ${marqueePlaying ? 'is-playing' : 'is-paused'}`}>
-                  {/* Track 1: Flowing to the Left */}
-                  <div className="marquee-row marquee-row-left">
-                    <div className="marquee-track">
-                      {row1.map((t, idx) => renderCard(t, idx, 'row1-a'))}
-                      {marqueePlaying && row1.map((t, idx) => renderCard(t, idx, 'row1-b'))}
-                    </div>
-                  </div>
-
-                  {/* Track 2: Flowing to the Right */}
-                  {row2.length > 0 && (
-                    <div className="marquee-row marquee-row-right">
-                      <div className="marquee-track">
-                        {row2.map((t, idx) => renderCard(t, idx, 'row2-a'))}
-                        {marqueePlaying && row2.map((t, idx) => renderCard(t, idx, 'row2-b'))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* ═══════════════════════════════════════════════════
-                     SECTION 7: CLOSING EDITORIAL STRIP
-                     ═══════════════════════════════════════════════════ */}
-                <div className="container" style={{ padding: '0 1.5rem' }}>
-                  <div className="closing-banner">
-                    <h2 className="closing-banner-title">Let&apos;s build your product&apos;s next benchmark.</h2>
-                    <p className="closing-banner-desc">
-                      From zero-downtime portals to ultra-fast web applications, we turn ambitious ideas into reliable production software.
-                    </p>
-                    <div className="closing-banner-actions">
-                      <Link to="/contact#proposalPanel" className="closing-action-primary">
-                        <span>Discuss Your Project</span> <span className="arr">→</span>
-                      </Link>
-                      <Link to="/contact#calendarPanel" className="closing-action-secondary">
-                        <span>Book a Discovery Call</span> <i className="fa-solid fa-arrow-up-right-from-square"></i>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            );
-          })()}
+              </div>
+            </div>
+          </UniqueTestimonials>
       </main>
     </div>
   );
