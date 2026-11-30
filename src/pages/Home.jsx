@@ -275,7 +275,6 @@ export default function Home() {
     {
       num: '01',
       id: 'srv-web-dev',
-      badge: 'Web Development',
       title: 'Website Development',
       desc: 'Fast, modern websites designed to turn visitors into clients. Built with seamless mobile responsiveness, SEO best practices, and effortless content management.',
       url: 'appvertex.in/web-development',
@@ -287,7 +286,6 @@ export default function Home() {
     {
       num: '02',
       id: 'srv-custom-apps',
-      badge: 'Custom Software',
       title: 'Custom Web Applications',
       desc: 'Tailored web platforms, client portals, and workflow tools designed around how your business actually runs. Automate repetitive tasks and give your team reliable tools.',
       url: 'appvertex.in/cloud-apps',
@@ -299,7 +297,6 @@ export default function Home() {
     {
       num: '03',
       id: 'srv-ui-ux',
-      badge: 'Product Design',
       title: 'UI/UX Design',
       desc: 'Intuitive, clean interfaces built to guide users effortlessly from their first click to checkout or inquiry. We turn complicated workflows into simple, elegant digital products.',
       url: 'appvertex.in/ui-ux-design',
@@ -311,7 +308,6 @@ export default function Home() {
     {
       num: '04',
       id: 'srv-brand-identity',
-      badge: 'Brand Identity',
       title: 'Branding & Digital Identity',
       desc: 'Memorable visual identities that help your business stand out and build immediate trust with your audience across web, print, and social media.',
       url: 'appvertex.in/brand-identity',
@@ -323,7 +319,6 @@ export default function Home() {
     {
       num: '05',
       id: 'srv-school-portal',
-      badge: 'Education Portals',
       title: 'School Management Portals',
       desc: 'Comprehensive institutional portals that bring student admissions, fee payments, attendance tracking, and parent communication into one secure, unified system.',
       url: 'lorettocentralschool.edu.in',
@@ -335,7 +330,6 @@ export default function Home() {
     {
       num: '06',
       id: 'srv-ecommerce',
-      badge: 'E-Commerce',
       title: 'E-commerce Development',
       desc: 'Fast, friction-free online stores designed to boost conversions. From quick product discovery to smooth one-click checkout and automated inventory management.',
       url: 'appvertex.in/ecommerce-engine',
@@ -347,7 +341,6 @@ export default function Home() {
     {
       num: '07',
       id: 'srv-seo',
-      badge: 'Search Optimization',
       title: 'SEO & Digital Growth',
       desc: 'Targeted search optimization and technical speed tuning that help your business rank higher on Google and attract high-intent local and global customers.',
       url: 'appvertex.in/growth-engine',
@@ -359,7 +352,6 @@ export default function Home() {
     {
       num: '08',
       id: 'srv-maintenance',
-      badge: 'Support & Care',
       title: 'Website Maintenance',
       desc: 'Peace of mind for your online presence. We handle regular security patches, automated cloud backups, uptime monitoring, and fast support when you need updates.',
       url: 'appvertex.in/maintenance-sre',
@@ -476,10 +468,9 @@ export default function Home() {
                 >
                   <div className="scroll-stack-card service-stack-card">
                     <div className="service-stack-card__header">
-                      <div className="service-stack-meta">
-                        <span className="service-stack-num">{item.num}</span>
-                        <span className="service-stack-badge">{item.badge}</span>
-                      </div>
+                      <span className="service-stack-num">
+                        {item.num} / {String(servicesData.length).padStart(2, '0')}
+                      </span>
                     </div>
                     <div className="service-stack-card__body">
                       <div className="service-stack-main">
