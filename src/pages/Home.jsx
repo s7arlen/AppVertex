@@ -26,74 +26,31 @@ const BUDGET_OPTIONS = [
   { value: '100k+', label: '₹1,00,000+' },
 ];
 
-const DEFAULT_PROJECTS = [
-  {
-    id: 'loretto-central-school',
-    title: 'Loretto Central School',
-    name: 'Loretto Central School',
-    category: 'Education Portal',
-    categoryLabel: 'Education Portal',
-    description: 'A complete school management portal with online admissions intake, circulars, and parent communication built for Loretto Central School (CBSE).',
-    previewImage: 'hero-rosewood-showcase.png',
-    image: 'hero-rosewood-showcase.png',
-    technologies: ['HTML/CSS', 'Firebase', 'JavaScript'],
-    liveUrl: 'https://lorettocentralschool.edu.in',
-    link: 'https://lorettocentralschool.edu.in',
-    caseStudyUrl: '#contact',
-    altText: 'Loretto Central School portal showcase',
-    year: '2026',
-    urlDisplay: 'lorettocentral.in'
-  },
-  {
-    id: 'vimasneha',
-    title: 'Vimasneha Trust',
-    name: 'Vimasneha Trust',
-    category: 'Non-Profit Platform',
-    categoryLabel: 'Non-Profit Platform',
-    description: 'A clean, accessible community platform for Vimasneha Trust showcasing their social initiatives and enabling community outreach.',
-    previewImage: 'hero-floating-phones-transparent.png',
-    image: 'hero-floating-phones-transparent.png',
-    technologies: ['HTML/CSS', 'JavaScript'],
-    liveUrl: '',
-    link: '#contact',
-    caseStudyUrl: '#contact',
-    altText: 'Vimasneha non-profit website preview',
-    year: '2025',
-    urlDisplay: 'vimasneha (Case Study)'
-  },
-  {
-    id: 'appvertex-studio',
-    title: 'AppVertex Studio',
-    name: 'AppVertex Studio',
-    category: 'Studio Flagship',
-    categoryLabel: 'Studio Flagship',
-    description: "Our official studio platform — a showcase of AppVertex's high-speed architectures, dark mode design systems, and responsive performance.",
-    previewImage: 'hero-devices.png',
-    image: 'hero-devices.png',
-    technologies: ['React', 'Vite', 'Firebase'],
-    liveUrl: 'https://appvertex.in',
-    link: 'https://appvertex.in',
-    caseStudyUrl: '#about',
-    altText: 'AppVertex Studio showcase preview',
-    year: '2026',
-    urlDisplay: 'appvertex.in'
-  }
-];
-
 export default function Home() {
   useScrollReveal();
 
   // Metrics counter animation
-  const [metricsAnimated, setMetricsAnimated] = useState(false);
+  const metricsAnimatedRef = useRef(false);
   const [counts, setCounts] = useState({ founder: 100, ownership: 100 });
   const metricsRef = useRef(null);
 
   useEffect(() => {
-    if (!metricsRef.current) return;
+    const el = metricsRef.current;
+    if (!el || metricsAnimatedRef.current) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      metricsAnimatedRef.current = true;
+      return;
+    }
+
+    let rafId = 0;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && !metricsAnimated) {
-          setMetricsAnimated(true);
+        if (entries[0].isIntersecting && !metricsAnimatedRef.current) {
+          metricsAnimatedRef.current = true;
           const duration = 1800;
           const start = performance.now();
           const step = (now) => {
@@ -103,17 +60,22 @@ export default function Home() {
               founder: Math.round(ease * 100),
               ownership: Math.round(ease * 100)
             });
-            if (progress < 1) requestAnimationFrame(step);
+            if (progress < 1) {
+              rafId = requestAnimationFrame(step);
+            }
           };
-          requestAnimationFrame(step);
+          rafId = requestAnimationFrame(step);
           observer.disconnect();
         }
       },
       { threshold: 0.25 }
     );
-    observer.observe(metricsRef.current);
-    return () => observer.disconnect();
-  }, [metricsAnimated]);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   // 3D Fan Carousel State
   const { projects, submitInquiry, settings } = useStudioData();
@@ -122,27 +84,59 @@ export default function Home() {
   const cleanWa = studioWhatsApp.replace(/[^0-9]/g, '') || '919322971253';
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isCarouselPaused, setIsCarouselPaused] = useState(false);
+  const [viewportMode, setViewportMode] = useState(() => {
+    if (typeof window === 'undefined') return 'desktop';
+    if (window.innerWidth <= 768) return 'mobile';
+    if (window.innerWidth <= 1024) return 'tablet';
+    return 'desktop';
+  });
   const stageRef = useRef(null);
   const dragInfoRef = useRef({ isDragging: false, startX: 0, hasMoved: false });
+  const animTimeoutRef = useRef(null);
 
-  // Autoplay for 3D Carousel
   useEffect(() => {
+    const updateViewport = () => {
+      if (window.innerWidth <= 768) setViewportMode('mobile');
+      else if (window.innerWidth <= 1024) setViewportMode('tablet');
+      else setViewportMode('desktop');
+    };
+    window.addEventListener('resize', updateViewport, { passive: true });
+    return () => {
+      window.removeEventListener('resize', updateViewport);
+      if (animTimeoutRef.current) clearTimeout(animTimeoutRef.current);
+    };
+  }, []);
+
+  // Autoplay for 3D Carousel (respects prefers-reduced-motion & hover/focus pause)
+  useEffect(() => {
+    const motionQuery =
+      typeof window !== 'undefined'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    if (motionQuery?.matches || isCarouselPaused) return;
+
     const timer = setInterval(() => {
       if (!dragInfoRef.current.isDragging && !isAnimating && !document.hidden && projects.length > 0) {
         setActiveIndex((prev) => (prev + 1) % projects.length);
       }
     }, 4500);
     return () => clearInterval(timer);
-  }, [projects.length, isAnimating]);
+  }, [projects.length, isAnimating, isCarouselPaused]);
 
   const goToProject = (idx) => {
-    if (isAnimating || projects.length === 0) return;
+    if (projects.length === 0) return;
     setIsAnimating(true);
     setActiveIndex((idx + projects.length) % projects.length);
-    setTimeout(() => setIsAnimating(false), 450);
+    if (animTimeoutRef.current) clearTimeout(animTimeoutRef.current);
+    animTimeoutRef.current = setTimeout(() => setIsAnimating(false), 450);
   };
 
   const currentProject = projects[activeIndex] || projects[0] || {};
+  const primaryProjectUrl =
+    currentProject?.liveUrl ||
+    (currentProject?.link && !currentProject.link.startsWith('#') ? currentProject.link : '');
+  const secondaryProjectUrl = currentProject?.caseStudyUrl || '#contact';
 
   // Apple-Style Services Card Takeover Stacking Controller
   const stackRef = useRef(null);
@@ -220,6 +214,7 @@ export default function Home() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error' | null
+  const [formSubmitted, setFormSubmitted] = useState(false);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -229,6 +224,12 @@ export default function Home() {
   const handleContactSubmit = async (e) => {
     e.preventDefault();
     if (formData.website.trim() !== '') return; // honeypot
+
+    if (!formData.service) {
+      setFormSubmitted(true);
+      document.getElementById('contactService')?.focus();
+      return;
+    }
 
     setSubmitting(true);
     setSubmitStatus(null);
@@ -244,6 +245,7 @@ export default function Home() {
     try {
       await submitInquiry(payload);
       setSubmitStatus('success');
+      setFormSubmitted(false);
       setFormData({
         name: '',
         email: '',
@@ -297,7 +299,7 @@ export default function Home() {
       img: assetUrl('/services/srv-ui-ux.jpg'),
       alt: 'UI/UX Product Design Wireframing and Prototyping',
       slotZ: 3,
-      contactParam: 'UI UX Design'
+      contactParam: 'UI/UX Design'
     },
     {
       num: '04',
@@ -309,7 +311,7 @@ export default function Home() {
       img: assetUrl('/services/srv-brand-identity.jpg'),
       alt: 'Brand Identity and Typography Guidelines',
       slotZ: 4,
-      contactParam: 'Brand Identity'
+      contactParam: 'Branding & Digital Identity'
     },
     {
       num: '05',
@@ -333,7 +335,7 @@ export default function Home() {
       img: assetUrl('/services/srv-ecommerce.jpg'),
       alt: 'Headless E-Commerce Digital Storefront',
       slotZ: 6,
-      contactParam: 'Ecommerce Development'
+      contactParam: 'E-commerce Development'
     },
     {
       num: '07',
@@ -345,7 +347,7 @@ export default function Home() {
       img: assetUrl('/services/srv-seo.jpg'),
       alt: 'SEO Performance and Growth Telemetry',
       slotZ: 7,
-      contactParam: 'SEO Digital Growth'
+      contactParam: 'SEO & Digital Growth'
     },
     {
       num: '08',
@@ -559,6 +561,17 @@ export default function Home() {
             tabIndex={0}
             role="region"
             aria-label="Interactive 3D Fan Carousel of Projects"
+            onMouseEnter={() => setIsCarouselPaused(true)}
+            onMouseLeave={() => {
+              dragInfoRef.current.isDragging = false;
+              setIsCarouselPaused(false);
+            }}
+            onFocus={() => setIsCarouselPaused(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) {
+                setIsCarouselPaused(false);
+              }
+            }}
             onMouseDown={(e) => {
               dragInfoRef.current = { isDragging: true, startX: e.clientX, hasMoved: false };
             }}
@@ -602,8 +615,8 @@ export default function Home() {
 
                 const absOffset = Math.abs(offset);
                 const dir = offset < 0 ? -1 : offset > 0 ? 1 : 0;
-                const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
-                const isTablet = typeof window !== 'undefined' && window.innerWidth <= 1024 && !isMobile;
+                const isMobile = viewportMode === 'mobile';
+                const isTablet = viewportMode === 'tablet';
 
                 let cardTransform = 'translate3d(0, 0, 0) rotateZ(0deg) scale(1)';
                 let zIdx = '20';
@@ -633,6 +646,9 @@ export default function Home() {
                   pointerEvents = 'none';
                 }
 
+                const cardTargetUrl =
+                  proj.liveUrl || (proj.link && !proj.link.startsWith('#') ? proj.link : '');
+
                 return (
                   <div
                     key={proj.id || idx}
@@ -652,16 +668,16 @@ export default function Home() {
                       if (dragInfoRef.current.hasMoved) return;
                       if (idx !== activeIndex) {
                         goToProject(idx);
-                      } else if (proj.liveUrl && /^https?:\/\//i.test(proj.liveUrl)) {
-                        window.open(proj.liveUrl, '_blank', 'noopener,noreferrer');
+                      } else if (cardTargetUrl && /^https?:\/\//i.test(cardTargetUrl)) {
+                        window.open(cardTargetUrl, '_blank', 'noopener,noreferrer');
                       }
                     }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
                         if (idx !== activeIndex) goToProject(idx);
-                        else if (proj.liveUrl && /^https?:\/\//i.test(proj.liveUrl)) {
-                          window.open(proj.liveUrl, '_blank', 'noopener,noreferrer');
+                        else if (cardTargetUrl && /^https?:\/\//i.test(cardTargetUrl)) {
+                          window.open(cardTargetUrl, '_blank', 'noopener,noreferrer');
                         }
                       }
                     }}
@@ -683,10 +699,14 @@ export default function Home() {
                     </div>
                     <div className="fan-card-preview">
                       <img
-                        src={proj.previewImage || 'hero-devices.png'}
+                        src={assetUrl(proj.previewImage || proj.image || '/hero-devices.png')}
                         alt={proj.altText || proj.title || proj.name || 'Featured Project'}
-                        loading="lazy"
-                        onError={(e) => { e.currentTarget.src = assetUrl('/hero-devices.png'); }}
+                        loading="eager"
+                        onError={(e) => {
+                          if (e.currentTarget.dataset.fbApplied) return;
+                          e.currentTarget.dataset.fbApplied = '1';
+                          e.currentTarget.src = assetUrl('/hero-devices.png');
+                        }}
                       />
                     </div>
                     <div className="fan-card-caption">
@@ -718,9 +738,9 @@ export default function Home() {
               {currentProject?.description || 'Engineered with precision, speed, and clean code.'}
             </p>
             <div className="project-info-actions">
-              {currentProject?.liveUrl ? (
+              {/^https?:\/\//i.test(primaryProjectUrl) ? (
                 <a
-                  href={currentProject.liveUrl}
+                  href={primaryProjectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="fan-action-btn fan-action-primary"
@@ -729,9 +749,27 @@ export default function Home() {
                   <span>View Live Project</span>
                   <i className="fa-solid fa-arrow-up-right-from-square arr" aria-hidden="true"></i>
                 </a>
+              ) : primaryProjectUrl.startsWith('/') && !primaryProjectUrl.startsWith('//') ? (
+                <Link
+                  to={primaryProjectUrl}
+                  className="fan-action-btn fan-action-primary"
+                  id="fanPrimaryBtn"
+                >
+                  <span>Discuss Case Study</span>
+                  <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
+                </Link>
+              ) : secondaryProjectUrl.startsWith('/') && !secondaryProjectUrl.startsWith('//') ? (
+                <Link
+                  to={secondaryProjectUrl}
+                  className="fan-action-btn fan-action-primary"
+                  id="fanPrimaryBtn"
+                >
+                  <span>Discuss Case Study</span>
+                  <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
+                </Link>
               ) : (
                 <a
-                  href={currentProject?.caseStudyUrl || '#contact'}
+                  href={secondaryProjectUrl}
                   className="fan-action-btn fan-action-primary"
                   id="fanPrimaryBtn"
                 >
@@ -739,14 +777,36 @@ export default function Home() {
                   <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
                 </a>
               )}
-              <a
-                href={currentProject?.caseStudyUrl || '#contact'}
-                className="fan-action-btn fan-action-secondary"
-                id="fanSecondaryBtn"
-              >
-                <span>Start Similar Project</span>
-                <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
-              </a>
+              {secondaryProjectUrl.startsWith('/') && !secondaryProjectUrl.startsWith('//') ? (
+                <Link
+                  to={secondaryProjectUrl}
+                  className="fan-action-btn fan-action-secondary"
+                  id="fanSecondaryBtn"
+                >
+                  <span>Start Similar Project</span>
+                  <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
+                </Link>
+              ) : /^https?:\/\//i.test(secondaryProjectUrl) ? (
+                <a
+                  href={secondaryProjectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="fan-action-btn fan-action-secondary"
+                  id="fanSecondaryBtn"
+                >
+                  <span>Start Similar Project</span>
+                  <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
+                </a>
+              ) : (
+                <a
+                  href={secondaryProjectUrl}
+                  className="fan-action-btn fan-action-secondary"
+                  id="fanSecondaryBtn"
+                >
+                  <span>Start Similar Project</span>
+                  <i className="fa-solid fa-arrow-right arr" aria-hidden="true"></i>
+                </a>
+              )}
             </div>
           </div>
 
@@ -1024,6 +1084,8 @@ export default function Home() {
                     options={SERVICE_OPTIONS}
                     placeholder="Select service..."
                     required
+                    hasError={formSubmitted && !formData.service}
+                    errorMessage="Please select a service before sending."
                   />
                 </div>
 
@@ -1061,6 +1123,7 @@ export default function Home() {
                   onChange={handleInputChange}
                   style={{ display: 'none' }}
                   tabIndex={-1}
+                  aria-hidden="true"
                   autoComplete="off"
                 />
 

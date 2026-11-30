@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { useScrollReveal } from '../hooks/useScrollReveal';
+import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams, useLocation } from 'react-router-dom';
 import { useStudioData } from '../context/StudioDataContext';
 import CustomSelect from '../components/CustomSelect';
 import '../styles/pages/contact.css';
@@ -29,6 +28,7 @@ const serviceMap = {
   'MVP Development': 'saas',
   'Custom Web Applications': 'web-dev',
   'UI UX Design': 'web-design',
+  'UI/UX Design': 'web-design',
   'Ecommerce Solutions': 'ecommerce',
   'Ecommerce Development': 'ecommerce',
   'E-commerce Development': 'ecommerce',
@@ -40,15 +40,39 @@ const serviceMap = {
   'High-Conversion Landing Pages': 'web-design',
   'Growth Consulting': 'web-design',
   'Brand Identity': 'web-design',
+  'Branding & Digital Identity': 'web-design',
   'GBP & Local SEO': 'maintenance',
   'SEO Digital Growth': 'maintenance',
+  'SEO & Digital Growth': 'maintenance',
   'Website Maintenance': 'maintenance',
   'Website Maintenance & Support': 'maintenance',
   'Domain & Hosting Architecture': 'maintenance'
 };
 
+const CONVERSATION_STEPS = [
+  {
+    num: '01',
+    tag: 'DIAGNOSE',
+    title: 'What is getting in the way',
+    desc: 'We start with the specific friction points you are seeing, which team members or customers are affected, and what an ideal fix looks like.',
+  },
+  {
+    num: '02',
+    tag: 'EXAMINE',
+    title: 'How things work now',
+    desc: 'Then we look at the questions customers ask, what happens after an enquiry arrives, the day-to-day work, and the tools you already use.',
+  },
+  {
+    num: '03',
+    tag: 'NEXT STEPS',
+    title: 'What becomes clear',
+    desc: 'By the end of the conversation, you will have a clear idea of what to fix first, with zero obligation to hire us or start a project.',
+  },
+];
+
 export default function Contact() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const { submitInquiry, settings } = useStudioData();
   const studioEmail = settings?.email || 'info@appvertex.in';
   const studioWhatsApp = settings?.whatsapp || '+91 93229 71253';
@@ -57,6 +81,9 @@ export default function Contact() {
   const [requestedService, setRequestedService] = useState('');
   const [openFaq, setOpenFaq] = useState(0); // first FAQ open by default
   const [activeCol, setActiveCol] = useState(0);
+  const [isColPaused, setIsColPaused] = useState(false);
+  const [blueprintRevealed, setBlueprintRevealed] = useState(false);
+  const blueprintRef = useRef(null);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -69,8 +96,7 @@ export default function Contact() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error' | null
-
-  useScrollReveal([activeTab, openFaq]);
+  const [formSubmitted, setFormSubmitted] = useState(false);
 
   // Pre-select service from URL parameter or hash
   useEffect(() => {
@@ -78,22 +104,59 @@ export default function Contact() {
     if (s) {
       setActiveTab('proposal');
       setRequestedService(s);
-      if (serviceMap[s]) {
-        setFormData(prev => ({ ...prev, service: serviceMap[s] }));
+      const normalizedKey = s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const matchedService =
+        serviceMap[s] ||
+        Object.entries(serviceMap).find(
+          ([k]) => k.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() === normalizedKey
+        )?.[1];
+      if (matchedService) {
+        setFormData(prev => ({ ...prev, service: matchedService }));
       }
-    } else if (window.location.hash === '#proposalPanel' || window.location.hash === '#proposal') {
+    } else if (location.hash === '#proposalPanel' || location.hash === '#proposal') {
       setActiveTab('proposal');
-    } else if (window.location.hash === '#calendarPanel' || window.location.hash === '#booking-calendar') {
+    } else if (location.hash === '#calendarPanel' || location.hash === '#booking-calendar') {
       setActiveTab('calendar');
     }
-  }, [searchParams]);
+  }, [searchParams, location.hash]);
+
+  // Reveal "What We'll Look At" columns via React state so re-renders never wipe .is-revealed
+  useEffect(() => {
+    const el = blueprintRef.current;
+    if (!el) return;
+
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window) ||
+      el.getBoundingClientRect().top < window.innerHeight * 0.95
+    ) {
+      setBlueprintRevealed(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setBlueprintRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '0px 0px -5% 0px', threshold: 0.05 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
+    if (isColPaused) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     const timer = setInterval(() => {
-      setActiveCol(prev => (prev + 1) % 3);
+      setActiveCol(prev => (prev + 1) % CONVERSATION_STEPS.length);
     }, 3200);
     return () => clearInterval(timer);
-  }, []);
+  }, [isColPaused]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -102,6 +165,11 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.service) {
+      setFormSubmitted(true);
+      document.getElementById('contactService')?.focus();
+      return;
+    }
     setSubmitting(true);
     setSubmitStatus(null);
 
@@ -120,6 +188,7 @@ export default function Contact() {
     try {
       await submitInquiry(payload);
       setSubmitStatus('success');
+      setFormSubmitted(false);
       setFormData({
         name: '',
         email: '',
@@ -298,7 +367,7 @@ export default function Contact() {
                             </div>
 
                             <form id="contactPageForm" onSubmit={handleSubmit}>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', marginBottom: '1.25rem' }}>
+                                <div className="form-grid-2">
                                     <div className="form-group">
                                         <label className="form-label" htmlFor="contactName">Your Name</label>
                                         <input type="text" id="contactName" name="name" className="form-control" placeholder="John Doe" value={formData.name} onChange={handleInputChange} required />
@@ -309,7 +378,7 @@ export default function Contact() {
                                     </div>
                                 </div>
 
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', marginBottom: '1.25rem' }}>
+                                <div className="form-grid-2">
                                     <div className="form-group">
                                         <label className="form-label" htmlFor="contactPhone">Phone / WhatsApp</label>
                                         <input type="tel" id="contactPhone" name="phone" className="form-control" placeholder="+91 93229 71253" value={formData.phone} onChange={handleInputChange} />
@@ -320,7 +389,7 @@ export default function Contact() {
                                     </div>
                                 </div>
         
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', marginBottom: '1.25rem' }}>
+                                <div className="form-grid-2">
                                     <div className="form-group">
                                         <label className="form-label" htmlFor="contactService">Primary Requirement</label>
                                         <CustomSelect
@@ -331,6 +400,8 @@ export default function Contact() {
                                             options={CONTACT_SERVICE_OPTIONS}
                                             placeholder="Select service..."
                                             required
+                                            hasError={formSubmitted && !formData.service}
+                                            errorMessage="Please select a primary requirement."
                                         />
                                     </div>
                                     <div className="form-group">
@@ -406,43 +477,29 @@ export default function Contact() {
                         </p>
                     </div>
         
-                    <div className="anidea-blueprint-frame">
-                        <div className="anidea-grid">
-                            {/* Column 01: Diagnose */}
-                            <div className={`anidea-col reveal-on-scroll ${activeCol === 0 ? 'is-active' : ''}`} style={{ transitionDelay: '0s' }} onClick={() => setActiveCol(0)} onMouseEnter={() => setActiveCol(0)}>
-                                <div className="anidea-step-lead">
-                                    <span className="anidea-step-num">01</span>
-                                    <span className="anidea-step-tag">DIAGNOSE</span>
+                    <div
+                        ref={blueprintRef}
+                        className={`anidea-blueprint-frame ${blueprintRevealed ? 'is-revealed' : ''}`}
+                    >
+                        <div className="anidea-grid" onMouseLeave={() => setIsColPaused(false)}>
+                            {CONVERSATION_STEPS.map((step, idx) => (
+                                <div
+                                    key={step.num}
+                                    className={`anidea-col ${activeCol === idx ? 'is-active' : ''}`}
+                                    onClick={() => setActiveCol(idx)}
+                                    onMouseEnter={() => {
+                                        setIsColPaused(true);
+                                        setActiveCol(idx);
+                                    }}
+                                >
+                                    <div className="anidea-step-lead">
+                                        <span className="anidea-step-num">{step.num}</span>
+                                        <span className="anidea-step-tag">{step.tag}</span>
+                                    </div>
+                                    <h3 className="anidea-col-title">{step.title}</h3>
+                                    <p className="anidea-col-desc">{step.desc}</p>
                                 </div>
-                                <h3 className="anidea-col-title">What is getting in the way</h3>
-                                <p className="anidea-col-desc">
-                                    We start with the specific friction points you are seeing, which team members or customers are affected, and what an ideal fix looks like.
-                                </p>
-                            </div>
-        
-                            {/* Column 02: Examine */}
-                            <div className={`anidea-col reveal-on-scroll ${activeCol === 1 ? 'is-active' : ''}`} style={{ transitionDelay: '0.1s' }} onClick={() => setActiveCol(1)} onMouseEnter={() => setActiveCol(1)}>
-                                <div className="anidea-step-lead">
-                                    <span className="anidea-step-num">02</span>
-                                    <span className="anidea-step-tag">EXAMINE</span>
-                                </div>
-                                <h3 className="anidea-col-title">How things work now</h3>
-                                <p className="anidea-col-desc">
-                                    Then we look at the questions customers ask, what happens after an enquiry arrives, the day-to-day work, and the tools you already use.
-                                </p>
-                            </div>
-        
-                            {/* Column 03: Next Steps */}
-                            <div className={`anidea-col reveal-on-scroll ${activeCol === 2 ? 'is-active' : ''}`} style={{ transitionDelay: '0.2s' }} onClick={() => setActiveCol(2)} onMouseEnter={() => setActiveCol(2)}>
-                                <div className="anidea-step-lead">
-                                    <span className="anidea-step-num">03</span>
-                                    <span className="anidea-step-tag">NEXT STEPS</span>
-                                </div>
-                                <h3 className="anidea-col-title">What becomes clear</h3>
-                                <p className="anidea-col-desc">
-                                    By the end of the conversation, you will have a clear idea of what to fix first, with zero obligation to hire us or start a project.
-                                </p>
-                            </div>
+                            ))}
                         </div>
                     </div>
                 </div>

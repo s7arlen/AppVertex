@@ -155,6 +155,22 @@ export const DEFAULT_TESTIMONIALS = [
     text: "AppVertex built exactly what we needed. The institutional portal handles admissions, fee records, circulars, and parent communication without any fuss. Our staff picked it up immediately.",
     initials: "SM",
     image: assetUrl("/services/srv-school-portal.jpg")
+  },
+  {
+    id: "launchpad-lead",
+    name: "LaunchPad Tech Lead",
+    role: "Founder & CTO, Developer Analytics SaaS",
+    rating: 5,
+    text: "Working directly with Leston and Lenstar eliminated all the frustration we usually have with agencies. They challenged our scope where it was unnecessary and delivered an ultra-fast web app in 3 weeks flat.",
+    initials: "LP"
+  },
+  {
+    id: "nf-fashion",
+    name: "NF Fashion Director",
+    role: "Creative Lead, Luxury Boutique",
+    rating: 5,
+    text: "Our boutique e-commerce conversion rates doubled after the redesign. The speed on mobile devices is unbelievable, and the one-tap WhatsApp checkout was exactly what our customers needed.",
+    initials: "NF"
   }
 ];
 

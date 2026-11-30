@@ -53,16 +53,16 @@ let isLocalMode = true;
         const DEFAULT_PROJECTS = [
             {
                 id: "loretto-portal",
-                name: "Loretto Central School Portal",
-                title: "Loretto Central School Portal",
+                name: "Loretto Central School Platform",
+                title: "Loretto Central School Platform",
                 category: "school",
-                categoryLabel: "Education Portal",
+                categoryLabel: "Education & Institutional",
                 year: 2026,
-                image: "hero-rosewood-showcase.png",
-                previewImage: "hero-rosewood-showcase.png",
+                image: "/hero-rosewood-showcase.png",
+                previewImage: "/hero-rosewood-showcase.png",
                 emoji: "🎓",
                 color: "linear-gradient(135deg,#1e1b4b,#4338ca)",
-                description: "Redesigned and developed the official website for Loretto Central School with modern UI, student intake portal, and responsive architecture.",
+                description: "Rebuilt the institution's digital portal to eliminate exam server crashes, automate parent circular dissemination, and streamline high-volume online admission intake.",
                 technologies: ["React.js", "Firebase", "Node.js"],
                 link: "https://lorettocentralschool.edu.in",
                 liveUrl: "https://lorettocentralschool.edu.in",
@@ -70,35 +70,52 @@ let isLocalMode = true;
             },
             {
                 id: "launchpad-saas",
-                name: "LaunchPad SaaS Platform",
-                title: "LaunchPad SaaS Platform",
-                category: "startup",
-                categoryLabel: "SaaS & Startup",
+                name: "Higher Education Autonomous Portal",
+                title: "Higher Education Autonomous Portal",
+                category: "school",
+                categoryLabel: "Higher Ed • Architecture Prototype",
                 year: 2025,
-                image: "hero-floating-phones-transparent.png",
-                previewImage: "hero-floating-phones-transparent.png",
+                image: "/hero-floating-phones-transparent.png",
+                previewImage: "/hero-floating-phones-transparent.png",
                 emoji: "🚀",
                 color: "linear-gradient(135deg,#0f172a,#0284c7)",
-                description: "High-conversion landing experience and interactive analytics suite built for modern B2B SaaS teams.",
+                description: "Engineered high-concurrency examination result infrastructure and automated merit admissions portal for autonomous higher education institutions.",
                 technologies: ["React", "Node.js", "PostgreSQL"],
-                link: "https://launchpad.dev",
-                liveUrl: "https://launchpad.dev",
-                urlDisplay: "launchpad.dev"
+                link: "/contact#calendarPanel",
+                liveUrl: "",
+                urlDisplay: "autonomous-edu.in"
+            },
+            {
+                id: "pulseflow-saas",
+                name: "PulseFlow Observability Engine",
+                title: "PulseFlow Observability Engine",
+                category: "startup",
+                categoryLabel: "Cloud SaaS • Studio Lab",
+                year: 2025,
+                image: "/hero-devices.png",
+                previewImage: "/hero-devices.png",
+                emoji: "⚡",
+                color: "linear-gradient(135deg,#064e3b,#059669)",
+                description: "High-throughput real-time telemetry console processing 12M+ time-series data points with sub-second WebSocket visual dashboards.",
+                technologies: ["React", "Go", "ClickHouse", "WebSockets"],
+                link: "/contact#proposalPanel",
+                liveUrl: "",
+                urlDisplay: "pulseflow.dev"
             },
             {
                 id: "vimasneha-trust",
-                name: "Vimasneha Trust",
-                title: "Vimasneha Trust",
+                name: "Vimasneha Trust Platform",
+                title: "Vimasneha Trust Platform",
                 category: "brand",
-                categoryLabel: "Non-Profit Website",
+                categoryLabel: "Non-Profit & Community",
                 year: 2024,
-                image: "hero-devices.png",
-                previewImage: "hero-devices.png",
+                image: "/hero-devices.png",
+                previewImage: "/hero-devices.png",
                 emoji: "🤝",
                 color: "linear-gradient(135deg,#7c2d12,#ea580c)",
-                description: "Clean, accessible website for Vimasneha trust showcasing their social initiatives and enabling donations.",
+                description: "Clean, accessible community platform for Vimasneha Trust showcasing their social initiatives, transparent audit trails, and enabling community outreach.",
                 technologies: ["HTML/CSS", "JavaScript", "Firebase"],
-                link: "https://vimasneha.org",
+                link: "/contact#proposalPanel",
                 liveUrl: "https://vimasneha.org",
                 urlDisplay: "vimasneha.org"
             },
@@ -106,18 +123,18 @@ let isLocalMode = true;
                 id: "rosewood-stage",
                 name: "Rosewood Stage Studio",
                 title: "Rosewood Stage Studio",
-                category: "startup",
-                categoryLabel: "Digital Showcase",
+                category: "ecommerce",
+                categoryLabel: "Brand & E-Commerce",
                 year: 2024,
-                image: "hero-rosewood-stage.png",
-                previewImage: "hero-rosewood-stage.png",
+                image: "/hero-rosewood-stage.png",
+                previewImage: "/hero-rosewood-stage.png",
                 emoji: "🎨",
                 color: "linear-gradient(135deg,#14532d,#22c55e)",
-                description: "Interactive digital showcase and modern agency experience with fluid motion and responsive architecture.",
-                technologies: ["JavaScript", "CSS3", "WebGL"],
+                description: "High-conversion luxury showcase and fluid e-commerce experience engineered with sub-second page transitions and direct WhatsApp shopping.",
+                technologies: ["React", "Shopify API", "WebGL"],
                 link: "https://s7arlen.github.io/AppVertex/",
                 liveUrl: "https://s7arlen.github.io/AppVertex/",
-                urlDisplay: "appvertex.in"
+                urlDisplay: "rosewood.studio"
             }
         ];
 
@@ -157,6 +174,22 @@ let isLocalMode = true;
                 text: "AppVertex built exactly what we needed. The institutional portal handles admissions, fee records, circulars, and parent communication without any fuss. Our staff picked it up immediately.",
                 initials: "SM",
                 image: "/services/srv-school-portal.jpg"
+            },
+            {
+                id: "launchpad-lead",
+                name: "LaunchPad Tech Lead",
+                role: "Founder & CTO, Developer Analytics SaaS",
+                rating: 5,
+                text: "Working directly with Leston and Lenstar eliminated all the frustration we usually have with agencies. They challenged our scope where it was unnecessary and delivered an ultra-fast web app in 3 weeks flat.",
+                initials: "LP"
+            },
+            {
+                id: "nf-fashion",
+                name: "NF Fashion Director",
+                role: "Creative Lead, Luxury Boutique",
+                rating: 5,
+                text: "Our boutique e-commerce conversion rates doubled after the redesign. The speed on mobile devices is unbelievable, and the one-tap WhatsApp checkout was exactly what our customers needed.",
+                initials: "NF"
             }
         ];
 
@@ -469,9 +502,11 @@ let isLocalMode = true;
             renderTestimonials();
             renderInquiries();
             renderApplications();
+            renderAppointments();
             renderRecentProjects();
             renderRecentInquiries();
             renderRecentApplications();
+            renderRecentAppointments();
             document.getElementById('footerYear').value = studioSettings.footerYear;
             document.getElementById('studioStatus').value = studioSettings.status;
             document.getElementById('studioEmail').value = studioSettings.email;
@@ -683,6 +718,8 @@ let isLocalMode = true;
             if (window.innerWidth <= 1024) {
                 toggleSidebar(false);
             }
+
+            window.scrollTo({ top: 0, behavior: 'auto' });
         }
 
         function toggleSidebar(open = null) {
@@ -765,7 +802,7 @@ let isLocalMode = true;
                         </div>
                         <div class="item-actions">
                             ${p.link && p.link !== '#contact' ? `<a href="${escapeHTML(p.link)}" target="_blank" rel="noopener" class="btn-icon" title="Open Live Site"><i class="fas fa-external-link-alt"></i></a>` : ''}
-                            <button class="btn-icon" aria-label="Edit project" onclick="editProjectById('${escapeJsStr(p.id)}')" title="Edit" title="Edit"><i class="fas fa-edit"></i></button>
+                            <button class="btn-icon" aria-label="Edit project" onclick="editProjectById('${escapeJsStr(p.id)}')" title="Edit"><i class="fas fa-edit"></i></button>
                             <button class="btn-icon btn-danger" onclick="deleteProject('${escapeJsStr(p.id)}')" title="Delete"><i class="fas fa-trash"></i></button>
                         </div>
                     </div>
@@ -1148,7 +1185,8 @@ let isLocalMode = true;
                 return;
             }
 
-            const dateObj = new Date(dateVal);
+            const [year, month, day] = dateVal.split('-').map(Number);
+            const dateObj = new Date(year, month - 1, day);
             const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
             const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
             const formattedDate = `${dayNames[dateObj.getDay()]}, ${monthNames[dateObj.getMonth()]} ${dateObj.getDate()}, ${dateObj.getFullYear()}`;
@@ -1855,7 +1893,10 @@ let isLocalMode = true;
         }
 
         async function saveStudioSettings(evt) {
-            const targetBtn = evt?.currentTarget || (typeof event !== 'undefined' && event?.target ? event.target.closest('button') : null);
+            const targetBtn =
+                evt?.currentTarget ||
+                evt?.target?.closest?.('button') ||
+                document.querySelector('[data-onclick="saveStudioSettings()"]');
             const fYr = document.getElementById('footerYear')?.value?.trim() || "2026";
             const sStat = document.getElementById('studioStatus')?.value?.trim() || "";
             const sEmail = document.getElementById('studioEmail')?.value?.trim() || "info@appvertex.in";
@@ -1909,12 +1950,16 @@ let isLocalMode = true;
             // 3. Update UI
             refreshAllUI();
 
-            // 4. Tactile Button Micro-Animation Only (No Toast Messages)
-            allBtns.forEach(b => {
-                b.classList.remove('is-saving');
-                b.classList.add('is-saved');
-                b.innerHTML = `<i class="fas fa-check"></i> <span>Saved</span>`;
-            });
+            // 4. Tactile Button Micro-Animation (or toast when triggered via Ctrl+S)
+            if (allBtns.length === 0) {
+                showToast("All studio changes saved!", "success");
+            } else {
+                allBtns.forEach(b => {
+                    b.classList.remove('is-saving');
+                    b.classList.add('is-saved');
+                    b.innerHTML = `<i class="fas fa-check"></i> <span>Saved</span>`;
+                });
+            }
 
             setTimeout(() => {
                 if (btn) {
@@ -2089,5 +2134,6 @@ let isLocalMode = true;
                 refreshAllUI();
             }
         }
+        window.initAdminConsole = initAdminConsole;
         initAdminConsole();
     

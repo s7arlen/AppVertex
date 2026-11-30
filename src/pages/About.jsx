@@ -146,24 +146,6 @@ export default function About() {
                     </a>
                 </div>
             </div>
-    
-            {/* ═══════════════════════════════════════════════════
-                 SECTION 6: CLOSING DIAGNOSTIC BANNER
-                 ═══════════════════════════════════════════════════ */}
-            <div className="closing-banner">
-                <h2 className="closing-banner-title">Tell us what is no longer working as it should.</h2>
-                <p className="closing-banner-desc">
-                    Whether you're replacing legacy systems, consolidating fragmented spreadsheets into a custom portal, or launching a new product, we'll give you a clear, honest assessment of what to build and what to leave out.
-                </p>
-                <div className="closing-banner-actions">
-                    <Link to="/contact" className="btn btn-primary" style={{ padding: '15px 34px', fontSize: '1rem' }}>
-                        BOOK A DISCOVERY CALL <span className="arr">→</span>
-                    </Link>
-                    <Link to="/work" className="btn btn-secondary" style={{ padding: '15px 30px', fontSize: '1rem' }}>
-                        VIEW SHIPPED WORK
-                    </Link>
-                </div>
-            </div>
         </section>
     </main>
   );

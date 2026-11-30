@@ -76,8 +76,37 @@
 }
 
 .testimonials-marquee-viewport:hover .testimonials-marquee-track,
-.testimonials-marquee-viewport:focus-within .testimonials-marquee-track {
+.testimonials-marquee-viewport:focus-within .testimonials-marquee-track,
+.testimonials-marquee-viewport.is-paused .testimonials-marquee-track {
   animation-play-state: paused;
+}
+
+.testimonials-controls-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -1rem 0 1.25rem;
+}
+
+.marquee-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.marquee-toggle-btn:hover,
+.marquee-toggle-btn:focus-visible {
+  border-color: var(--burgundy, #ef870d);
 }
 
 .testimonials-marquee-track .asym-card {
@@ -116,8 +145,34 @@
 
 /* Reduced Motion accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .testimonials-marquee-track {
-    animation-duration: 90s;
+  .testimonials-marquee-viewport:not(.is-playing) {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(239, 135, 13, 0.28) transparent;
+  }
+
+  .testimonials-marquee-viewport:not(.is-playing)::-webkit-scrollbar {
+    height: 5px;
+  }
+
+  .testimonials-marquee-viewport:not(.is-playing)::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .testimonials-marquee-viewport:not(.is-playing)::-webkit-scrollbar-thumb {
+    background: rgba(239, 135, 13, 0.28);
+    border-radius: 9999px;
+  }
+
+  .testimonials-marquee-viewport:not(.is-playing) .testimonials-marquee-track {
+    animation: none;
+    transform: none;
+  }
+
+  .testimonials-marquee-viewport.is-playing .testimonials-marquee-track {
+    animation: marqueeScroll 65s linear infinite;
   }
 }
 
@@ -141,7 +196,6 @@
 
 /* ─── CARD 1: FULL-BLEED VIDEO STORY CARD ────────────────────────── */
 .card-video-story {
-  cursor: pointer;
   background: #0f1422;
 }
 

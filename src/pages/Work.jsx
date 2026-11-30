@@ -1,7 +1,6 @@
 import { assetUrl } from '../utils/assetHelper';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useStudioData } from '../context/StudioDataContext';
 import '../styles/pages/work.css';
 
@@ -335,37 +334,72 @@ function CaseStudyCard({ study, filter }) {
   );
 }
 
+function getDeletedTestimonialIds() {
+  try {
+    const raw = localStorage.getItem('appvertex_deleted_testimonials');
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function buildMarqueeRows(dynamicTestimonials, repeatForLoop = true) {
+  const deletedIds = getDeletedTestimonialIds();
+  const seenIds = new Set();
+  const seenNames = new Set();
+  const pool = [];
+
+  const pushUnique = (item) => {
+    if (!item || !item.name || !item.text) return;
+    const idKey = item.id ? String(item.id).toLowerCase() : '';
+    const nameKey = String(item.name).trim().toLowerCase();
+    if ((idKey && seenIds.has(idKey)) || seenNames.has(nameKey)) return;
+    if (idKey) seenIds.add(idKey);
+    seenNames.add(nameKey);
+    pool.push(item);
+  };
+
+  if (Array.isArray(dynamicTestimonials)) {
+    dynamicTestimonials.forEach(pushUnique);
+  }
+  CURATED_TESTIMONIALS.forEach((item) => {
+    if (!deletedIds.has(item.id)) {
+      pushUnique(item);
+    }
+  });
+
+  const activePool = pool.length > 0 ? pool : CURATED_TESTIMONIALS;
+
+  const repeatToFill = (items, minCount = 6) => {
+    if (items.length === 0) return [];
+    if (!repeatForLoop) return items;
+    let filled = [...items];
+    while (filled.length < minCount) {
+      filled = [...filled, ...items];
+    }
+    return filled;
+  };
+
+  if (activePool.length < 4) {
+    return { row1: repeatToFill(activePool), row2: [] };
+  }
+
+  const half = Math.ceil(activePool.length / 2);
+  return {
+    row1: repeatToFill(activePool.slice(0, half)),
+    row2: repeatToFill(activePool.slice(half)),
+  };
+}
+
 export default function Work() {
   const [filter, setFilter] = useState('all');
+  const [marqueePlaying, setMarqueePlaying] = useState(() =>
+    typeof window !== 'undefined'
+      ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : true
+  );
   const { testimonials: dynamicTestimonials } = useStudioData();
-  useScrollReveal([filter]);
-
-  useEffect(() => {
-    // Dynamic projects sync check
-    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('appvertex_sync') : null;
-    if (syncChannel) {
-      syncChannel.onmessage = (e) => {
-        if (e.data && (e.data.type === 'PROJECTS_UPDATED' || e.data.type === 'FULL_SYNC')) {
-          // If projects updated dynamically
-        }
-      };
-      return () => syncChannel.close();
-    }
-  }, []);
-
-  useEffect(() => {
-    document.querySelectorAll('.case-study-deep-card, .case-card').forEach(card => {
-      const cat = card.getAttribute('data-category');
-      const isMatch = (filter === 'all' || cat === filter);
-      if (isMatch) {
-        card.style.setProperty('display', 'flex', 'important');
-        card.classList.remove('is-hidden');
-      } else {
-        card.style.setProperty('display', 'none', 'important');
-        card.classList.add('is-hidden');
-      }
-    });
-  }, [filter]);
 
   return (
     <div>
@@ -440,21 +474,12 @@ export default function Work() {
                SECTION 3: VERIFIED CLIENT ENDORSEMENTS (DUAL-TRACK VELOCITY MARQUEE)
                ═══════════════════════════════════════════════════ */}
           {(() => {
-            const combinedTestimonials = dynamicTestimonials && dynamicTestimonials.length >= 3 
-              ? dynamicTestimonials 
-              : CURATED_TESTIMONIALS;
-
-            const half = Math.ceil(combinedTestimonials.length / 2);
-            const row1Raw = combinedTestimonials.slice(0, half);
-            const row2Raw = combinedTestimonials.slice(half);
-
-            // Repeat to ensure continuous seamless loop across all viewport resolutions
-            const row1 = [...row1Raw, ...row1Raw, ...row1Raw];
-            const row2 = [...row2Raw, ...row2Raw, ...row2Raw];
+            const { row1, row2 } = buildMarqueeRows(dynamicTestimonials, marqueePlaying);
 
             const renderCard = (t, idx, keyPrefix) => {
               const stars = Number(t.rating) || 5;
               const initials = t.initials || (t.name || 'Client').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+              const avatarSrc = t.image ? assetUrl(t.image) : '';
 
               return (
                 <div key={`${keyPrefix}-${t.id || idx}-${idx}`} className="marquee-card">
@@ -469,9 +494,9 @@ export default function Work() {
                     &ldquo;{t.text}&rdquo;
                   </p>
                   <div className="testimonial-author-row">
-                    {t.image ? (
+                    {avatarSrc ? (
                       <img 
-                        src={t.image} 
+                        src={avatarSrc} 
                         alt={t.name} 
                         className="testimonial-avatar"
                         onError={(e) => {
@@ -482,7 +507,7 @@ export default function Work() {
                         }} 
                       />
                     ) : null}
-                    <div className="testimonial-avatar" style={{ display: t.image ? 'none' : 'flex' }}>
+                    <div className="testimonial-avatar" style={{ display: avatarSrc ? 'none' : 'flex' }}>
                       {initials}
                     </div>
                     <div className="testimonial-author-meta">
@@ -496,29 +521,42 @@ export default function Work() {
 
             return (
               <section id="client-testimonials" className="work-testimonials-section" aria-label="Client Testimonials">
-                <div className="container testimonials-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 3rem', padding: '0 1.5rem' }}>
+                <div className="container testimonials-header" style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 2rem', padding: '0 1.5rem' }}>
                   <p className="section-eyebrow" style={{ fontSize: '0.78rem', fontWeight: '800', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#EF870D', display: 'inline-block', marginBottom: '0.75rem' }}>CLIENT ENDORSEMENTS</p>
                   <h2 className="section-title" style={{ fontSize: 'clamp(1.85rem, 3.2vw, 2.75rem)', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 1rem 0', letterSpacing: '-0.02em' }}>What Clients Say About Working With Us</h2>
                   <p className="section-lead" style={{ fontSize: '1.05rem', lineHeight: '1.65', color: 'var(--text-secondary)', margin: '0' }}>Direct feedback from school administrators, venture founders, and business owners who rely on our production software daily.</p>
                 </div>
 
+                <div className="testimonials-controls-row">
+                  <button
+                    type="button"
+                    className="marquee-toggle-btn"
+                    onClick={() => setMarqueePlaying((prev) => !prev)}
+                  >
+                    <i className={`fa-solid ${marqueePlaying ? 'fa-pause' : 'fa-play'}`} aria-hidden="true"></i>
+                    <span>{marqueePlaying ? 'Pause marquee' : 'Play marquee'}</span>
+                  </button>
+                </div>
+
                 {/* Dual-Track Velocity Marquee */}
-                <div className="testimonials-marquee-wrapper">
+                <div className={`testimonials-marquee-wrapper ${marqueePlaying ? 'is-playing' : 'is-paused'}`}>
                   {/* Track 1: Flowing to the Left */}
                   <div className="marquee-row marquee-row-left">
                     <div className="marquee-track">
                       {row1.map((t, idx) => renderCard(t, idx, 'row1-a'))}
-                      {row1.map((t, idx) => renderCard(t, idx, 'row1-b'))}
+                      {marqueePlaying && row1.map((t, idx) => renderCard(t, idx, 'row1-b'))}
                     </div>
                   </div>
 
                   {/* Track 2: Flowing to the Right */}
-                  <div className="marquee-row marquee-row-right">
-                    <div className="marquee-track">
-                      {row2.map((t, idx) => renderCard(t, idx, 'row2-a'))}
-                      {row2.map((t, idx) => renderCard(t, idx, 'row2-b'))}
+                  {row2.length > 0 && (
+                    <div className="marquee-row marquee-row-right">
+                      <div className="marquee-track">
+                        {row2.map((t, idx) => renderCard(t, idx, 'row2-a'))}
+                        {marqueePlaying && row2.map((t, idx) => renderCard(t, idx, 'row2-b'))}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* ═══════════════════════════════════════════════════
@@ -531,10 +569,10 @@ export default function Work() {
                       From zero-downtime portals to ultra-fast web applications, we turn ambitious ideas into reliable production software.
                     </p>
                     <div className="closing-banner-actions">
-                      <Link to="/contact" className="closing-action-primary">
+                      <Link to="/contact#proposalPanel" className="closing-action-primary">
                         <span>Discuss Your Project</span> <span className="arr">→</span>
                       </Link>
-                      <Link to="/contact" className="closing-action-secondary">
+                      <Link to="/contact#calendarPanel" className="closing-action-secondary">
                         <span>Book a Discovery Call</span> <i className="fa-solid fa-arrow-up-right-from-square"></i>
                       </Link>
                     </div>

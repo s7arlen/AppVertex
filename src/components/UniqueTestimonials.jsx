@@ -1,5 +1,5 @@
 import { assetUrl } from '../utils/assetHelper';
-import React from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { useStudioData, DEFAULT_TESTIMONIALS } from '../context/StudioDataContext';
 import '../styles/components/unique-testimonials.css';
 
@@ -12,14 +12,28 @@ const FALLBACK_AVATARS = [
 
 export default function UniqueTestimonials() {
   const { testimonials } = useStudioData();
+  const baseGradId = useId().replace(/:/g, '');
+  const [marqueePlaying, setMarqueePlaying] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setMarqueePlaying(!e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   const baseItems = Array.isArray(testimonials) && testimonials.length > 0 ? testimonials : DEFAULT_TESTIMONIALS;
 
-  // Build a seamless loop track: ensure at least 6 items in base before mirroring
+  // Build a seamless loop track when playing; show unique cards only when paused
   let displayPool = [...baseItems];
   while (displayPool.length < 6) {
     displayPool = [...displayPool, ...baseItems];
   }
-  const marqueeList = [...displayPool, ...displayPool];
+  const marqueeList = marqueePlaying ? [...displayPool, ...displayPool] : baseItems;
 
   return (
     <section id="testimonials" className="unique-testimonials-section" aria-label="Client Testimonials">
@@ -37,14 +51,31 @@ export default function UniqueTestimonials() {
             Dive into the tapestry of experiences shared by those who built their platforms with us — where satisfaction finds its voice.
           </p>
         </div>
+
+        <div className="testimonials-controls-row">
+          <button
+            type="button"
+            className="marquee-toggle-btn"
+            onClick={() => setMarqueePlaying((prev) => !prev)}
+            aria-label={marqueePlaying ? 'Pause testimonials marquee' : 'Play testimonials marquee'}
+          >
+            <i className={`fa-solid ${marqueePlaying ? 'fa-pause' : 'fa-play'}`} aria-hidden="true"></i>
+            <span>{marqueePlaying ? 'Pause' : 'Play'}</span>
+          </button>
+        </div>
       </div>
 
       {/* CONTINUOUS INFINITE MARQUEE TRACK (OPTION 3 - IDENTICAL CARD UI) */}
-      <div className="testimonials-marquee-viewport" role="region" aria-label="Client Testimonials Carousel">
+      <div
+        className={`testimonials-marquee-viewport ${marqueePlaying ? 'is-playing' : 'is-paused'}`}
+        role="region"
+        aria-label="Client Testimonials Carousel"
+      >
         <div className="testimonials-marquee-track">
           {marqueeList.map((item, idx) => {
             const cardType = idx % 3;
-            const imgSrc = item.image || FALLBACK_AVATARS[idx % FALLBACK_AVATARS.length];
+            const imgSrc = item.image ? assetUrl(item.image) : FALLBACK_AVATARS[idx % FALLBACK_AVATARS.length];
+            const gradId = `waveBrandGrad-${baseGradId}-${idx}`;
 
             if (cardType === 0) {
               // CARD 1: Full-Bleed Story Card (Exact UI)
@@ -129,12 +160,12 @@ export default function UniqueTestimonials() {
                       aria-hidden="true"
                     >
                       <defs>
-                        <linearGradient id="waveBrandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
                           <stop offset="0%" stopColor="#ef870d" />
                           <stop offset="100%" stopColor="#ff5722" />
                         </linearGradient>
                       </defs>
-                      <path d="M-2,36 L-2,16 Q85,0 200,16 T402,10 L402,36 Z" fill="url(#waveBrandGrad)" />
+                      <path d="M-2,36 L-2,16 Q85,0 200,16 T402,10 L402,36 Z" fill={`url(#${gradId})`} />
                     </svg>
 
                     <div className="two-tone-body">

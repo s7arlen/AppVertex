@@ -5,15 +5,14 @@
            ═══════════════════════════════════════════════════ */
 
         /* ─── EXPANDED, BREATHING HERO SECTION (SERVICES) ─── */
-        .subpage-hero,
         .services-hero-section {
-            min-height: calc(100vh - 72px) !important;
-            min-height: 88vh !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: center !important;
-            align-items: center !important;
-            padding: calc(72px + 4.5rem) 2rem 5rem !important;
+            min-height: calc(100vh - 72px);
+            min-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: calc(72px + 4.5rem) 2rem 5rem;
             text-align: center;
             position: relative;
             z-index: 1;
@@ -27,11 +26,10 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 0 !important;
+            gap: 0;
         }
 
-        .services-hero-eyebrow,
-        .subpage-eyebrow {
+        .services-hero-eyebrow {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
@@ -49,44 +47,41 @@
             box-shadow: 0 2px 10px rgba(239, 135, 13, 0.08);
         }
 
-        .services-hero-title,
-        .subpage-title {
-            font-family: var(--font-primary, 'Manrope', sans-serif) !important;
-            font-size: clamp(2.8rem, 5.8vw, 4.6rem) !important;
-            font-weight: 800 !important;
-            line-height: 1.14 !important;
-            letter-spacing: -0.035em !important;
-            color: var(--text-primary) !important;
-            margin: 0 auto 1.5rem auto !important;
+        .services-hero-title {
+            font-family: var(--font-primary, 'Manrope', sans-serif);
+            font-size: clamp(2.8rem, 5.8vw, 4.6rem);
+            font-weight: 800;
+            line-height: 1.14;
+            letter-spacing: -0.035em;
+            color: var(--text-primary);
+            margin: 0 auto 1.5rem auto;
             max-width: 940px;
         }
 
         .services-h1-gradient {
-            background: linear-gradient(135deg, #EF870D 0%, #FF5722 100%) !important;
-            -webkit-background-clip: text !important;
-            -webkit-text-fill-color: transparent !important;
+            background: linear-gradient(135deg, #EF870D 0%, #FF5722 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             display: inline-block;
         }
 
-        .services-hero-desc,
-        .subpage-desc {
-            font-family: var(--font-primary, 'Manrope', sans-serif) !important;
-            font-size: clamp(1.15rem, 1.6vw, 1.32rem) !important;
-            line-height: 1.75 !important;
+        .services-hero-desc {
+            font-family: var(--font-primary, 'Manrope', sans-serif);
+            font-size: clamp(1.15rem, 1.6vw, 1.32rem);
+            line-height: 1.75;
             color: var(--text-secondary);
-            max-width: 760px !important;
-            margin: 0 auto 2.5rem auto !important;
+            max-width: 760px;
+            margin: 0 auto 2.5rem auto;
             text-wrap: balance;
         }
 
-        .services-hero-actions,
-        .subpage-actions {
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            gap: 1.25rem !important;
-            flex-wrap: wrap !important;
-            margin: 0 auto 2.5rem auto !important;
+        .services-hero-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+            margin: 0 auto 2.5rem auto;
         }
 
         .services-hero-actions .hero-btn-primary {
@@ -183,8 +178,13 @@
         }
 
         .services-scroll-cue svg {
-            animation: bounceDown 1.8s infinite ease-in-out;
             color: #EF870D;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .services-scroll-cue svg {
+                animation: bounceDown 1.8s infinite ease-in-out;
+            }
         }
 
         @keyframes bounceDown {
@@ -195,7 +195,7 @@
         /* ─── SERVICES TIERS: ARRIVES SPACIOUSLY LATER ─── */
         #servicesTiers {
             scroll-margin-top: 96px;
-            padding: 6.5rem 1.5rem 5rem !important;
+            padding: 6.5rem 1.5rem 5rem;
             position: relative;
             border-top: 1px solid rgba(0, 0, 0, 0.05);
         }
@@ -210,7 +210,7 @@
             text-align: center;
         }
 
-        .section-title {
+        #servicesTiers .section-title {
             font-family: var(--font-primary, 'Manrope', sans-serif);
             color: var(--text-primary);
             font-weight: 800;
@@ -218,7 +218,7 @@
             margin-bottom: 0.85rem;
         }
 
-        .section-lead {
+        #servicesTiers .section-lead {
             font-family: var(--font-primary, 'Manrope', sans-serif);
             color: var(--text-secondary);
             font-size: 1.08rem;
@@ -226,63 +226,54 @@
             margin: 0 auto;
         }
 
-        [data-theme="dark"] .section-title {
-            color: #F8FAFC !important;
+        [data-theme="dark"] #servicesTiers .section-title {
+            color: #F8FAFC;
         }
 
-        [data-theme="dark"] .section-lead {
-            color: #F1F5F9 !important;
+        [data-theme="dark"] #servicesTiers .section-lead {
+            color: #F1F5F9;
         }
 
         /* Mobile Spacing Optimizations (Centers content in middle of mobile screen) */
         @media (max-width: 768px) {
-            .subpage-hero,
             .services-hero-section {
-                min-height: 100vh !important;
-                min-height: 100dvh !important;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: center !important;
-                align-items: center !important;
-                padding-top: calc(64px + 1.5rem) !important;
-                padding-bottom: calc(70px + 1.5rem) !important;
-                padding-left: 1.25rem !important;
-                padding-right: 1.25rem !important;
-                box-sizing: border-box !important;
+                min-height: 100vh;
+                min-height: 100dvh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                padding: calc(64px + 1.5rem) 1.25rem calc(70px + 1.5rem);
+                box-sizing: border-box;
             }
 
-            .services-hero-eyebrow,
-            .subpage-eyebrow {
+            .services-hero-eyebrow {
                 margin-bottom: 0.85rem;
                 font-size: 0.72rem;
                 padding: 5px 14px;
             }
 
-            .services-hero-title,
-            .subpage-hero .subpage-title {
-                font-size: clamp(2.1rem, 7.5vw, 2.75rem) !important;
-                margin-bottom: 0.85rem !important;
-                line-height: 1.18 !important;
+            .services-hero-title {
+                font-size: clamp(2.1rem, 7.5vw, 2.75rem);
+                margin-bottom: 0.85rem;
+                line-height: 1.18;
             }
 
-            .services-hero-desc,
-            .subpage-desc {
-                font-size: 1.02rem !important;
-                line-height: 1.6 !important;
-                margin: 0 auto 1.5rem auto !important;
+            .services-hero-desc {
+                font-size: 1.02rem;
+                line-height: 1.6;
+                margin: 0 auto 1.5rem auto;
             }
 
-            .services-hero-actions,
-            .subpage-actions {
-                gap: 0.75rem !important;
-                margin-bottom: 1.75rem !important;
+            .services-hero-actions {
+                gap: 0.75rem;
+                margin-bottom: 1.75rem;
             }
 
             .services-hero-actions .hero-btn-primary,
-            .services-hero-actions .hero-btn-secondary,
-            .subpage-actions .btn {
-                padding: 13px 24px !important;
-                font-size: 0.92rem !important;
+            .services-hero-actions .hero-btn-secondary {
+                padding: 13px 24px;
+                font-size: 0.92rem;
                 width: 100%;
                 max-width: 320px;
             }

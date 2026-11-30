@@ -8,7 +8,7 @@
         }
 
         .work-filter-btn {
-            background: var(--surface);
+            background: var(--surface, #ffffff);
             border: 1px solid var(--border);
             padding: 0.55rem 1.35rem;
             border-radius: var(--radius-full);
@@ -17,9 +17,9 @@
             font-weight: 700;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: var(--text-secondary);
+            color: var(--text-primary, #1a1514);
             cursor: pointer;
-            transition: all var(--transition-fast);
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .work-filter-btn:hover,
@@ -28,6 +28,12 @@
             color: #FFFFFF;
             border-color: var(--burgundy);
             box-shadow: 0 4px 16px rgba(128, 15, 53, 0.25);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .work-filter-btn {
+                transition: none;
+            }
         }
 
         .work-grid {
@@ -523,6 +529,36 @@
             overflow: hidden;
         }
 
+        .testimonials-controls-row {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+            padding: 0 1.5rem;
+        }
+
+        .marquee-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 1rem;
+            border-radius: 9999px;
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+            color: var(--text-secondary);
+            font-family: var(--font-primary, 'Manrope', sans-serif);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .marquee-toggle-btn:hover,
+        .marquee-toggle-btn:focus-visible {
+            border-color: #EF870D;
+            color: #EF870D;
+            outline: none;
+        }
+
         .testimonials-marquee-wrapper {
             position: relative;
             width: 100%;
@@ -539,6 +575,7 @@
             display: flex;
             width: 100%;
             overflow: hidden;
+            padding: 10px 0;
             user-select: none;
         }
 
@@ -557,8 +594,50 @@
             animation: marqueeScrollRight 44s linear infinite;
         }
 
-        .marquee-row:hover .marquee-track {
+        .marquee-row:hover .marquee-track,
+        .marquee-row:focus-within .marquee-track,
+        .testimonials-marquee-wrapper.is-paused .marquee-track {
             animation-play-state: paused;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .testimonials-marquee-wrapper:not(.is-playing) {
+                mask-image: none;
+                -webkit-mask-image: none;
+            }
+
+            .testimonials-marquee-wrapper:not(.is-playing) .marquee-row {
+                overflow-x: auto;
+                justify-content: safe center;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(239, 135, 13, 0.28) transparent;
+                padding: 10px 1.5rem;
+            }
+
+            .testimonials-marquee-wrapper:not(.is-playing) .marquee-row::-webkit-scrollbar {
+                height: 5px;
+            }
+
+            .testimonials-marquee-wrapper:not(.is-playing) .marquee-row::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+            .testimonials-marquee-wrapper:not(.is-playing) .marquee-row::-webkit-scrollbar-thumb {
+                background: rgba(239, 135, 13, 0.28);
+                border-radius: 9999px;
+            }
+
+            .testimonials-marquee-wrapper:not(.is-playing) .marquee-track {
+                animation: none;
+            }
+
+            .testimonials-marquee-wrapper.is-playing .marquee-row-left .marquee-track {
+                animation: marqueeScrollLeft 38s linear infinite;
+            }
+
+            .testimonials-marquee-wrapper.is-playing .marquee-row-right .marquee-track {
+                animation: marqueeScrollRight 44s linear infinite;
+            }
         }
 
         @keyframes marqueeScrollLeft {
@@ -580,7 +659,7 @@
         }
 
         .marquee-card {
-            width: clamp(340px, 30vw, 420px);
+            width: clamp(290px, 28vw, 376px);
             flex-shrink: 0;
             background: var(--surface-card, rgba(255, 255, 255, 0.8));
             backdrop-filter: blur(14px);
@@ -667,9 +746,7 @@
             font-size: 0.76rem;
             color: var(--text-muted);
             font-family: var(--font-mono, monospace);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            line-height: 1.35;
         }
 
         [data-theme="dark"] .marquee-card {
@@ -693,7 +770,7 @@
         }
 
         /* ─── Closing Diagnostic Card Banner ─── */
-        .closing-banner {
+        .work-testimonials-section .closing-banner {
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 248, 242, 0.75) 50%, rgba(255, 240, 230, 0.65) 100%);
             border: 1px solid rgba(239, 135, 13, 0.22);
             border-radius: 20px;
@@ -709,7 +786,7 @@
             -webkit-backdrop-filter: blur(16px);
         }
 
-        .closing-banner-title {
+        .work-testimonials-section .closing-banner-title {
             font-family: var(--font-primary, 'Manrope', sans-serif);
             font-size: clamp(1.65rem, 2.6vw, 2.15rem);
             font-weight: 800;
@@ -719,7 +796,7 @@
             margin-bottom: 0.85rem;
         }
 
-        .closing-banner-desc {
+        .work-testimonials-section .closing-banner-desc {
             font-family: var(--font-primary, 'Manrope', sans-serif);
             font-size: clamp(0.95rem, 1.1vw, 1.02rem);
             line-height: 1.65;
@@ -728,7 +805,7 @@
             margin: 0 auto 1.75rem;
         }
 
-        .closing-banner-actions {
+        .work-testimonials-section .closing-banner-actions {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -803,7 +880,7 @@
             transform: translate(2px, -2px);
         }
 
-        [data-theme="dark"] .closing-banner {
+        [data-theme="dark"] .work-testimonials-section .closing-banner {
             background: linear-gradient(135deg, rgba(30, 30, 34, 0.82) 0%, rgba(22, 22, 26, 0.78) 100%);
             border-color: rgba(239, 135, 13, 0.25);
             box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;

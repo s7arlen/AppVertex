@@ -391,45 +391,6 @@
             background: linear-gradient(90deg, #ef870d 0%, #f76020 50%, #ea321d 100%);
         }
 
-        /* ─── Closing Diagnostic Banner ─── */
-        .closing-banner {
-            background: linear-gradient(135deg, rgba(128, 15, 53, 0.08) 0%, rgba(239, 135, 13, 0.1) 100%);
-            border: 1px solid rgba(128, 15, 53, 0.2);
-            border-radius: var(--radius-lg);
-            padding: 4rem 2.5rem;
-            text-align: center;
-            margin: 5rem auto 3rem;
-            max-width: 920px;
-            width: 100%;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .closing-banner-title {
-            font-family: var(--font-primary);
-            font-size: clamp(2rem, 3.8vw, 3rem);
-            font-weight: 900;
-            letter-spacing: -0.02em;
-            color: var(--text-primary);
-            margin-bottom: 1.25rem;
-        }
-
-        .closing-banner-desc {
-            font-size: 1.1rem;
-            line-height: 1.7;
-            color: var(--text-secondary);
-            max-width: 680px;
-            margin: 0 auto 2.25rem;
-        }
-
-        .closing-banner-actions {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1.25rem;
-            flex-wrap: wrap;
-        }
-
         /* ─── Dark Mode Overrides ─── */
         [data-theme="dark"] .subpage-eyebrow {
             background: rgba(239, 135, 13, 0.12);
@@ -453,11 +414,6 @@
         [data-theme="dark"] .track-badge {
             background: rgba(239, 135, 13, 0.12);
             color: #ef870d;
-        }
-
-        [data-theme="dark"] .closing-banner {
-            background: linear-gradient(135deg, rgba(128, 15, 53, 0.25) 0%, rgba(239, 135, 13, 0.2) 100%);
-            border-color: rgba(239, 135, 13, 0.35);
         }
 
         @media (max-width: 900px) {

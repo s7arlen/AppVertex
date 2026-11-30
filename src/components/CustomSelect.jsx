@@ -7,25 +7,38 @@ export default function CustomSelect({
   onChange,
   options = [],
   placeholder = 'Select an option',
-  className = ''
+  className = '',
+  required = false,
+  hasError = false,
+  errorMessage = 'Please select an option.'
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [interacted, setInteracted] = useState(false);
   const wrapperRef = useRef(null);
   const dropdownRef = useRef(null);
 
   const selectedOption = options.find((opt) => opt.value === value);
   const displayLabel = selectedOption ? selectedOption.label : placeholder;
   const isPlaceholder = !selectedOption || selectedOption.value === '';
+  const isEmpty = !value || String(value).trim() === '';
+  const showError = Boolean(required && isEmpty && (hasError || interacted));
+  const errorId = id ? `${id}-error` : name ? `${name}-error` : undefined;
+  const listboxId = id ? `${id}-listbox` : name ? `${name}-listbox` : undefined;
 
   useEffect(() => {
     const handleOutsideClick = (e) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
-        setIsOpen(false);
+        setIsOpen((prev) => {
+          if (prev && required && isEmpty) {
+            setInteracted(true);
+          }
+          return false;
+        });
       }
     };
     document.addEventListener('click', handleOutsideClick);
     return () => document.removeEventListener('click', handleOutsideClick);
-  }, []);
+  }, [required, isEmpty]);
 
   useEffect(() => {
     if (isOpen && dropdownRef.current) {
@@ -63,11 +76,15 @@ export default function CustomSelect({
         }
       }
     } else if (e.key === 'Escape' || e.key === 'Tab') {
+      if (isOpen && required && isEmpty) {
+        setInteracted(true);
+      }
       setIsOpen(false);
     }
   };
 
   const handleSelect = (val) => {
+    setInteracted(true);
     onChange({ target: { name, value: val } });
     setIsOpen(false);
   };
@@ -109,9 +126,13 @@ export default function CustomSelect({
       <button
         type="button"
         id={id}
-        className="custom-select-trigger"
+        className={`custom-select-trigger ${showError ? 'is-invalid' : ''}`.trim()}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        aria-controls={listboxId}
+        aria-required={required || undefined}
+        aria-invalid={showError ? 'true' : undefined}
+        aria-describedby={showError && errorId ? errorId : undefined}
         onClick={(e) => {
           e.stopPropagation();
           setIsOpen((prev) => !prev);
@@ -125,7 +146,13 @@ export default function CustomSelect({
       </button>
 
       {/* Dropdown Options List */}
-      <div ref={dropdownRef} className="custom-select-dropdown" role="listbox">
+      <div
+        ref={dropdownRef}
+        id={listboxId}
+        className="custom-select-dropdown"
+        role="listbox"
+        hidden={!isOpen}
+      >
         {options.map((opt) => {
           const isSelected = opt.value === value;
           return (
@@ -146,6 +173,12 @@ export default function CustomSelect({
           );
         })}
       </div>
+
+      {showError && (
+        <span id={errorId} className="form-error-msg" role="alert">
+          {errorMessage}
+        </span>
+      )}
     </div>
   );
 }

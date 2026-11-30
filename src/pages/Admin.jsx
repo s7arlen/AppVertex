@@ -3,25 +3,95 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/pages/admin.css';
 
+const ALLOWED_ADMIN_HANDLERS = new Set([
+  'handleAuthSubmit',
+  'handleForgotPassword',
+  'togglePasswordVisibility',
+  'handleLocalMode',
+  'toggleAdminTheme',
+  'toggleSidebar',
+  'showSection',
+  'seedDefaultData',
+  'openProjectModal',
+  'openAppointmentModal',
+  'openTestimonialModal',
+  'handleLogout',
+  'exportInquiriesCSV',
+  'clearAllInquiries',
+  'setInquiryFilter',
+  'exportApplicationsCSV',
+  'clearArchivedApplications',
+  'setApplicationFilter',
+  'exportAppointmentsCSV',
+  'setAppointmentFilter',
+  'setProjectCategoryFilter',
+  'saveStudioSettings',
+  'downloadJSONBackup',
+  'importJSONBackup',
+  'handleImageUpload',
+  'removeImage',
+  'closeModal',
+  'saveProject',
+  'saveTestimonial',
+  'saveAppointment',
+  'renderInquiries',
+  'renderApplications',
+  'renderAppointments',
+  'renderProjects',
+  'renderTestimonials'
+]);
+
+function dispatchAdminAction(code, el, e) {
+  if (!code) return;
+
+  const backdropMatch = code.match(
+    /^if\s*\(\s*event\.target\s*===\s*this\s*\)\s*closeModal\(\s*['"]([^'"]+)['"]\s*\)$/
+  );
+  if (backdropMatch) {
+    if (e.target === el && typeof window.closeModal === 'function') {
+      window.closeModal(backdropMatch[1]);
+    }
+    return;
+  }
+
+  const callMatch = code.match(/^([A-Za-z_$][\w$]*)\((.*)\)$/);
+  if (!callMatch) return;
+  const [, fnName, rawArgs] = callMatch;
+  if (!ALLOWED_ADMIN_HANDLERS.has(fnName)) return;
+
+  const targetFn = window[fnName];
+  if (typeof targetFn !== 'function') return;
+
+  const args = rawArgs.trim()
+    ? rawArgs.split(',').map((token) => {
+        const t = token.trim();
+        if (t === 'this') return el;
+        if (t === 'event') return e;
+        if (t === 'true') return true;
+        if (t === 'false') return false;
+        const strMatch = t.match(/^['"](.*)['"]$/);
+        if (strMatch) return strMatch[1];
+        return t;
+      })
+    : [];
+
+  if (args.length === 0 && (fnName === 'saveStudioSettings' || e.type === 'submit')) {
+    targetFn.call(el, e);
+  } else {
+    targetFn.apply(el, args);
+  }
+}
+
 export default function Admin() {
   useEffect(() => {
     // Zero-flash theme initialization for admin
     const savedTheme = localStorage.getItem('appvertex-theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
 
-    // Global Event Delegation for Admin Actions (100% reliable, zero console warnings)
     const handleClick = (e) => {
       const el = e.target.closest('[data-onclick]');
       if (el) {
-        const code = el.getAttribute('data-onclick');
-        if (code) {
-          try {
-            const fn = new Function('event', code);
-            fn.call(el, e);
-          } catch (err) {
-            console.warn('Admin click execution error:', err, code);
-          }
-        }
+        dispatchAdminAction(el.getAttribute('data-onclick'), el, e);
       }
     };
 
@@ -29,45 +99,21 @@ export default function Admin() {
       const el = e.target.closest('[data-onsubmit]');
       if (el) {
         e.preventDefault();
-        const code = el.getAttribute('data-onsubmit');
-        if (code) {
-          try {
-            const fn = new Function('event', code);
-            fn.call(el, e);
-          } catch (err) {
-            console.warn('Admin submit execution error:', err, code);
-          }
-        }
+        dispatchAdminAction(el.getAttribute('data-onsubmit'), el, e);
       }
     };
 
     const handleInput = (e) => {
       const el = e.target.closest('[data-oninput]');
       if (el) {
-        const code = el.getAttribute('data-oninput');
-        if (code) {
-          try {
-            const fn = new Function('event', code);
-            fn.call(el, e);
-          } catch (err) {
-            console.warn('Admin input execution error:', err, code);
-          }
-        }
+        dispatchAdminAction(el.getAttribute('data-oninput'), el, e);
       }
     };
 
     const handleChange = (e) => {
       const el = e.target.closest('[data-onchange]');
       if (el) {
-        const code = el.getAttribute('data-onchange');
-        if (code) {
-          try {
-            const fn = new Function('event', code);
-            fn.call(el, e);
-          } catch (err) {
-            console.warn('Admin change execution error:', err, code);
-          }
-        }
+        dispatchAdminAction(el.getAttribute('data-onchange'), el, e);
       }
     };
 
@@ -78,21 +124,19 @@ export default function Admin() {
 
     if (typeof window.initAdminConsole === 'function') {
       window.initAdminConsole();
+    } else if (!document.querySelector('script[data-admin-legacy="true"]')) {
+      const scriptEl = document.createElement('script');
+      scriptEl.type = 'module';
+      scriptEl.dataset.adminLegacy = 'true';
+      scriptEl.src = assetUrl('/admin-legacy.js');
+      document.body.appendChild(scriptEl);
     }
-
-    const scriptEl = document.createElement('script');
-    scriptEl.type = 'module';
-    scriptEl.src = assetUrl('/admin-legacy.js') + '?v=' + Date.now();
-    document.body.appendChild(scriptEl);
 
     return () => {
       document.removeEventListener('click', handleClick);
       document.removeEventListener('submit', handleSubmit);
       document.removeEventListener('input', handleInput);
       document.removeEventListener('change', handleChange);
-      if (document.body.contains(scriptEl)) {
-        document.body.removeChild(scriptEl);
-      }
     };
   }, []);
 

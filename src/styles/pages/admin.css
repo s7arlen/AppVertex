@@ -1614,6 +1614,16 @@
             to   { opacity: 1; transform: translateY(0); }
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            .section-content.active,
+            .login-card,
+            .status-dot {
+                animation: none;
+                opacity: 1;
+                transform: none;
+            }
+        }
+
         .code-preview {
             background: #0E1F24;
             border: 1px solid var(--border);

@@ -216,7 +216,7 @@ export default function Upskill() {
                             <span>Unable to submit application right now. Please message us directly on WhatsApp or email.</span>
                         </div>
                     )}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', marginBottom: '1.25rem' }}>
+                    <div className="form-grid-2">
                         <div className="form-group">
                             <label className="form-label" htmlFor="appName">Full Name</label>
                             <input type="text" id="appName" name="name" value={formData.name} onChange={handleInputChange} className="form-control" placeholder="Your Name" required />
@@ -227,7 +227,7 @@ export default function Upskill() {
                         </div>
                     </div>
     
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', marginBottom: '1.25rem' }}>
+                    <div className="form-grid-2">
                         <div className="form-group">
                             <label className="form-label" htmlFor="appPhone">Phone / WhatsApp</label>
                             <input type="tel" id="appPhone" name="phone" value={formData.phone} onChange={handleInputChange} className="form-control" placeholder="+91 00000 00000" required />

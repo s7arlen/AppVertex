@@ -35,10 +35,17 @@ export default function ScrollToTopOnRoute() {
         if (targetElement) {
           e.preventDefault();
           targetElement.scrollIntoView({ behavior: 'smooth' });
-          window.history.pushState(null, '', targetHash);
-        } else if (targetHash === '#contact' || targetHash === '#booking-calendar' || targetHash === '#calendarPanel') {
+          if (window.location.hash !== targetHash) {
+            navigate({ pathname, hash: targetHash }, { replace: true });
+          }
+        } else if (
+          targetHash === '#contact' ||
+          targetHash === '#booking-calendar' ||
+          targetHash === '#calendarPanel' ||
+          targetHash === '#proposalPanel'
+        ) {
           e.preventDefault();
-          navigate('/contact');
+          navigate(`/contact${targetHash === '#contact' ? '' : targetHash}`);
         }
       } catch (err) {
         // Fallback
@@ -47,7 +54,7 @@ export default function ScrollToTopOnRoute() {
 
     document.addEventListener('click', handleAnchorClick);
     return () => document.removeEventListener('click', handleAnchorClick);
-  }, [navigate]);
+  }, [navigate, pathname]);
 
   return null;
 }
