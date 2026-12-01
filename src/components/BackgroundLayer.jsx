@@ -6,16 +6,6 @@ export default function BackgroundLayer() {
       id="fixedBackgroundLayer"
       className="fixed-background-system"
       aria-hidden="true"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100vw',
-        height: '100vh',
-        pointerEvents: 'none',
-        zIndex: 0,
-        overflow: 'hidden'
-      }}
     >
       {/* Solid Base Foundation */}
       <div className="fixed-bg-base"></div>
