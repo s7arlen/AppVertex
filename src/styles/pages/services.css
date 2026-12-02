@@ -1043,3 +1043,66 @@
         .minimal-card--accent .minimal-card-visual-gradient {
             background: linear-gradient(180deg, rgba(239, 83, 16, 0) 25%, rgba(200, 60, 5, 0.75) 100%);
         }
+
+        /* ─── MOBILE-ONLY CONCAVE CAROUSEL CARD TUNING ─── */
+        .mobile-services-concave-wrap {
+            width: calc(100% + 2rem);
+            margin-left: -1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .mobile-services-concave-wrap .minimal-card {
+            justify-content: flex-start;
+        }
+
+        .mobile-services-concave-wrap .minimal-card-top {
+            padding: 1.15rem 1.1rem 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .mobile-services-concave-wrap .minimal-card-title-row {
+            margin-bottom: 0.6rem;
+            gap: 8px;
+        }
+
+        .mobile-services-concave-wrap .minimal-card-title {
+            font-size: 1.38rem;
+            line-height: 1.14;
+        }
+
+        .mobile-services-concave-wrap .minimal-card-corner-arrow {
+            width: 30px;
+            height: 30px;
+            font-size: 1rem;
+        }
+
+        .mobile-services-concave-wrap .minimal-card-desc {
+            font-size: 0.95rem;
+            line-height: 1.48;
+        }
+
+        .mobile-services-concave-wrap .minimal-card-visual {
+            flex: 1 1 auto;
+            height: auto;
+            min-height: 120px;
+            margin-top: 0;
+        }
+
+        @media (max-width: 360px) {
+            .mobile-services-concave-wrap .minimal-card-top {
+                padding: 1rem 0.95rem 0.8rem;
+            }
+            .mobile-services-concave-wrap .minimal-card-title {
+                font-size: 1.22rem;
+                line-height: 1.14;
+            }
+            .mobile-services-concave-wrap .minimal-card-desc {
+                font-size: 0.88rem;
+                line-height: 1.42;
+            }
+            .mobile-services-concave-wrap .minimal-card-visual {
+                min-height: 105px;
+            }
+        }

@@ -161,7 +161,7 @@ export default function Home() {
       frame = 0;
       if (motion.matches) return;
 
-      const stackTop = window.innerWidth <= 900 ? 84 : 110;
+      const stackTop = window.innerWidth <= 900 ? 72 : 110;
       const tops = slots.map((slot) => slot.getBoundingClientRect().top);
       const heights = slots.map((slot) => slot.offsetHeight || 420);
 
@@ -459,12 +459,9 @@ export default function Home() {
               {servicesData.map((item) => (
                 <div
                   key={item.num}
-                  className="scroll-stack__slot"
+                  className={`scroll-stack__slot${item.isLast ? ' scroll-stack__slot--last' : ''}`}
                   data-stack-slot
-                  style={{
-                    marginBottom: item.isLast ? '60px' : '260px',
-                    zIndex: item.slotZ
-                  }}
+                  style={{ zIndex: item.slotZ }}
                 >
                   <div className="scroll-stack-card service-stack-card">
                     <div className="service-stack-card__header">
@@ -473,24 +470,6 @@ export default function Home() {
                       </span>
                     </div>
                     <div className="service-stack-card__body">
-                      <div className="service-stack-main">
-                        <h3 className="service-stack-title">{item.title}</h3>
-                        <p className="service-stack-desc">{item.desc}</p>
-                        <div className="service-stack-actions">
-                          <a
-                            href="#contact"
-                            className="btn btn-primary btn-sm"
-                            onClick={() => {
-                              setFormData((prev) => ({ ...prev, service: item.contactParam }));
-                            }}
-                          >
-                            Start a Project <span className="arr">→</span>
-                          </a>
-                          <Link to="/services" className="btn btn-secondary btn-sm">
-                            View Details
-                          </Link>
-                        </div>
-                      </div>
                       <div className="service-stack-browser-frame">
                         <div className="service-browser-topbar">
                           <div className="service-browser-dots">
@@ -512,12 +491,30 @@ export default function Home() {
                           />
                         </div>
                       </div>
+                      <div className="service-stack-main">
+                        <h3 className="service-stack-title">{item.title}</h3>
+                        <p className="service-stack-desc">{item.desc}</p>
+                        <div className="service-stack-actions">
+                          <a
+                            href="#contact"
+                            className="btn btn-primary btn-sm"
+                            onClick={() => {
+                              setFormData((prev) => ({ ...prev, service: item.contactParam }));
+                            }}
+                          >
+                            Start a Project <span className="arr">→</span>
+                          </a>
+                          <Link to="/services" className="btn btn-secondary btn-sm">
+                            View Details
+                          </Link>
+                        </div>
+                      </div>
                     </div>
                     <span className="scroll-stack-card__shade" aria-hidden="true"></span>
                   </div>
                 </div>
               ))}
-              <div className="scroll-stack__end" id="servicesStackEnd" style={{ height: '220px' }} aria-hidden="true"></div>
+              <div className="scroll-stack__end" id="servicesStackEnd" aria-hidden="true"></div>
             </div>
           </div>
         </div>

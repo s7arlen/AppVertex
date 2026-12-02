@@ -296,9 +296,6 @@ export default function Work() {
                ═══════════════════════════════════════════════════ */}
           <section className="subpage-hero" aria-label="Work Overview">
               <div className="container subpage-hero-content">
-                  <span className="subpage-eyebrow" style={{ fontSize: '0.76rem', fontWeight: '800', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--burgundy, #EF870D)', background: 'rgba(239, 135, 13, 0.08)', border: '1px solid rgba(239, 135, 13, 0.2)', padding: '5px 14px', borderRadius: '9999px', display: 'inline-block', marginBottom: '1.25rem' }}>
-                      SELECTED WORK
-                  </span>
                   <h1 className="subpage-title" style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.6rem)', marginBottom: '1.25rem' }}>
                       Real systems &amp; case studies<br />
                       <span className="gradient-text">delivered in production.</span>

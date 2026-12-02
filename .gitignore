@@ -5,6 +5,8 @@ backend/node_modules/
 
 # Environment variables — NEVER commit
 .env
+.env.local
+.env.*.local
 backend/.env
 */.env
 
@@ -28,7 +30,6 @@ scratch/
 *.pre-redesign.*
 *.bak*
 .archive/
-
 
 # Security audit records
 AUDIT.md

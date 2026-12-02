@@ -1,7 +1,8 @@
 import { assetUrl } from '../utils/assetHelper';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import ConcaveCarousel from '../components/ConcaveCarousel';
 import '../styles/pages/services.css';
 
 const SERVICES = [
@@ -169,7 +170,53 @@ const SERVICES = [
 
 export default function Services() {
   useScrollReveal();
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(max-width: 768px)').matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 768px)');
+    setIsMobile(mq.matches);
+    const onChange = (e) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const renderServiceCard = (srv, { isCarouselSlide = false } = {}) => (
+    <Link
+      to={`/contact?service=${encodeURIComponent(srv.contactParam)}`}
+      className={`minimal-card minimal-card--${srv.variant}`}
+      id={isCarouselSlide ? undefined : srv.id}
+      key={srv.id}
+      draggable={false}
+      aria-label={`Start a project with ${srv.title}`}
+    >
+      <div className="minimal-card-top">
+        <div className="minimal-card-title-row">
+          <h3 className="minimal-card-title">{srv.title}</h3>
+          <span className="minimal-card-corner-arrow" aria-hidden="true">↗</span>
+        </div>
+        <p className="minimal-card-desc">{srv.desc}</p>
+      </div>
+
+      {/* Bottom Visual Anchor (Clean, unobstructed 3D visual) */}
+      <div className="minimal-card-visual">
+        <div className="minimal-card-img-wrapper">
+          <img
+            src={assetUrl(srv.img)}
+            alt={srv.alt}
+            loading="lazy"
+            draggable={false}
+            className="minimal-card-img"
+          />
+        </div>
+        <div className="minimal-card-visual-gradient" aria-hidden="true"></div>
+      </div>
+    </Link>
+  );
 
   return (
     <main id="mainContent">
@@ -178,7 +225,6 @@ export default function Services() {
            ═══════════════════════════════════════════════════ */}
       <section className="subpage-hero services-hero-section" aria-label="Services Overview">
         <div className="container subpage-hero-content services-hero-header">
-          <span className="services-hero-eyebrow">STUDIO CAPABILITIES &amp; ARCHITECTURE</span>
           <h1 className="subpage-title services-hero-title">
             Websites &amp; software built around<br />
             <span className="services-h1-gradient">how your business runs.</span>
@@ -211,61 +257,25 @@ export default function Services() {
         </div>
 
         <div className="minimal-services-wrapper">
-          {/* Category Filter Pills */}
-          <div className="minimal-filter-bar" role="tablist" aria-label="Filter services by category">
-            {[
-              { id: 'all', label: 'All Services (8)' },
-              { id: 'development', label: 'Web & Systems (4)' },
-              { id: 'design', label: 'Design & Brand (2)' },
-              { id: 'growth', label: 'Growth & Support (2)' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={activeCategory === tab.id}
-                aria-controls="services-grid-panel"
-                className={`minimal-filter-btn ${activeCategory === tab.id ? 'active' : ''}`}
-                onClick={() => setActiveCategory(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="minimal-services-grid" id="services-grid-panel" role="tabpanel" aria-label="Services list">
-            {SERVICES
-              .filter((srv) => activeCategory === 'all' || srv.categoryGroup === activeCategory)
-              .map((srv) => (
-                <Link
-                  to={`/contact?service=${encodeURIComponent(srv.contactParam)}`}
-                  className={`minimal-card minimal-card--${srv.variant}`}
-                  id={srv.id}
-                  key={srv.id}
-                  aria-label={`Start a project with ${srv.title}`}
-                >
-                  <div className="minimal-card-top">
-                    <div className="minimal-card-title-row">
-                      <h3 className="minimal-card-title">{srv.title}</h3>
-                      <span className="minimal-card-corner-arrow" aria-hidden="true">↗</span>
-                    </div>
-                    <p className="minimal-card-desc">{srv.desc}</p>
-                  </div>
-
-                  {/* Bottom Visual Anchor (Clean, unobstructed 3D visual) */}
-                  <div className="minimal-card-visual">
-                    <div className="minimal-card-img-wrapper">
-                      <img
-                        src={assetUrl(srv.img)}
-                        alt={srv.alt}
-                        loading="lazy"
-                        className="minimal-card-img"
-                      />
-                    </div>
-                    <div className="minimal-card-visual-gradient" aria-hidden="true"></div>
-                  </div>
-                </Link>
-              ))}
+          <div id="services-grid-panel">
+            {isMobile ? (
+              <div className="mobile-services-concave-wrap">
+                <ConcaveCarousel
+                  items={SERVICES}
+                  curvature={0.65}
+                  gap={14}
+                  radius={24}
+                  dim={0.35}
+                  autoplay="off"
+                  ariaLabel="AppVertex Services Cards Carousel"
+                  renderItem={(srv) => renderServiceCard(srv, { isCarouselSlide: true })}
+                />
+              </div>
+            ) : (
+              <div className="minimal-services-grid">
+                {SERVICES.map((srv) => renderServiceCard(srv))}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -275,7 +285,6 @@ export default function Services() {
            ═══════════════════════════════════════════════════ */}
       <section className="container" id="diagnosticConsult" style={{ padding: '1rem 1.5rem 5rem' }}>
         <div className="diagnostic-consult-box">
-          <span className="subpage-eyebrow" style={{ marginBottom: '0.75rem' }}>Start With The Problem</span>
           <h3>Not Sure Which Service Applies?</h3>
           <p>
             Our services are structured around the problem you are solving, not sold as rigid packages. If you can describe what is slowing your team down, a Discovery Call will help clarify the right starting point. We only recommend building software if it genuinely solves the problem.
