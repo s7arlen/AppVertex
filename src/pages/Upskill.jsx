@@ -46,18 +46,22 @@ export default function Upskill() {
         {/* ═══════════════════════════════════════════════════
              HERO SECTION: AN IDEATECH ALIGNED & APPVERTEX THEMED
              ═══════════════════════════════════════════════════ */}
-        <section className="subpage-hero" aria-label="Upskill Overview">
+        <section className="subpage-hero upskill-hero" aria-label="Upskill Overview">
             <div className="container subpage-hero-content">
                 <h1 className="subpage-title">
                     Learn by shipping real software.<br />
                     <span className="gradient-text">Not toy tutorials.</span>
                 </h1>
                 <p className="subpage-desc">
-                    An intensive software engineering mentorship led directly by active studio builders. Master real architectural workflows, clean code standards, and production deployments by shipping actual client-grade software.
+                    Work directly with studio engineers on real codebases, PR reviews, and live deployments.
                 </p>
                 <div className="subpage-actions">
-                    <a href="#applyForm" className="btn btn-primary">APPLY FOR NEXT COHORT <span className="arr">→</span></a>
-                    <a href="#upskill-tracks" className="btn btn-secondary">EXPLORE TRACKS</a>
+                    <a href="#applyForm" className="btn btn-primary">
+                        Apply for Next Cohort <span className="arr" aria-hidden="true">→</span>
+                    </a>
+                    <a href="#upskill-tracks" className="editorial-link upskill-hero-link">
+                        Explore Tracks <span className="arr" aria-hidden="true">→</span>
+                    </a>
                 </div>
             </div>
         </section>

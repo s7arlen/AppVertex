@@ -275,9 +275,9 @@ export default function Home() {
     {
       num: '01',
       id: 'srv-web-dev',
+      category: 'Web Architecture',
       title: 'Website Development',
       desc: 'Fast, modern websites designed to turn visitors into clients. Built with seamless mobile responsiveness, SEO best practices, and effortless content management.',
-      url: 'appvertex.in/web-development',
       img: assetUrl('/services/srv-web-design.jpg'),
       alt: 'Website Development Agency Landing Page',
       slotZ: 1,
@@ -286,9 +286,9 @@ export default function Home() {
     {
       num: '02',
       id: 'srv-custom-apps',
+      category: 'Custom Software',
       title: 'Custom Web Applications',
       desc: 'Tailored web platforms, client portals, and workflow tools designed around how your business actually runs. Automate repetitive tasks and give your team reliable tools.',
-      url: 'appvertex.in/cloud-apps',
       img: assetUrl('/services/srv-custom-web-apps.jpg'),
       alt: 'Custom Web Application SaaS Dashboard Interface',
       slotZ: 2,
@@ -297,9 +297,9 @@ export default function Home() {
     {
       num: '03',
       id: 'srv-ui-ux',
+      category: 'Product Design',
       title: 'UI/UX Design',
       desc: 'Intuitive, clean interfaces built to guide users effortlessly from their first click to checkout or inquiry. We turn complicated workflows into simple, elegant digital products.',
-      url: 'appvertex.in/ui-ux-design',
       img: assetUrl('/services/srv-ui-ux.jpg'),
       alt: 'UI/UX Product Design Wireframing and Prototyping',
       slotZ: 3,
@@ -308,9 +308,9 @@ export default function Home() {
     {
       num: '04',
       id: 'srv-brand-identity',
+      category: 'Brand Identity',
       title: 'Branding & Digital Identity',
       desc: 'Memorable visual identities that help your business stand out and build immediate trust with your audience across web, print, and social media.',
-      url: 'appvertex.in/brand-identity',
       img: assetUrl('/services/srv-brand-identity.jpg'),
       alt: 'Brand Identity and Typography Guidelines',
       slotZ: 4,
@@ -319,9 +319,9 @@ export default function Home() {
     {
       num: '05',
       id: 'srv-school-portal',
+      category: 'Education Portals',
       title: 'School Management Portals',
       desc: 'Comprehensive institutional portals that bring student admissions, fee payments, attendance tracking, and parent communication into one secure, unified system.',
-      url: 'lorettocentralschool.edu.in',
       img: assetUrl('/services/srv-school-portal.jpg'),
       alt: 'Institutional Academic School Management Portal',
       slotZ: 5,
@@ -330,9 +330,9 @@ export default function Home() {
     {
       num: '06',
       id: 'srv-ecommerce',
+      category: 'E-Commerce',
       title: 'E-commerce Development',
       desc: 'Fast, friction-free online stores designed to boost conversions. From quick product discovery to smooth one-click checkout and automated inventory management.',
-      url: 'appvertex.in/ecommerce-engine',
       img: assetUrl('/services/srv-ecommerce.jpg'),
       alt: 'Headless E-Commerce Digital Storefront',
       slotZ: 6,
@@ -341,9 +341,9 @@ export default function Home() {
     {
       num: '07',
       id: 'srv-seo',
+      category: 'Search Optimization',
       title: 'SEO & Digital Growth',
       desc: 'Targeted search optimization and technical speed tuning that help your business rank higher on Google and attract high-intent local and global customers.',
-      url: 'appvertex.in/growth-engine',
       img: assetUrl('/services/srv-seo.jpg'),
       alt: 'SEO Performance and Growth Telemetry',
       slotZ: 7,
@@ -352,9 +352,9 @@ export default function Home() {
     {
       num: '08',
       id: 'srv-maintenance',
+      category: 'Support & Care',
       title: 'Website Maintenance',
       desc: 'Peace of mind for your online presence. We handle regular security patches, automated cloud backups, uptime monitoring, and fast support when you need updates.',
-      url: 'appvertex.in/maintenance-sre',
       img: assetUrl('/services/srv-maintenance.jpg'),
       alt: '24/7 Cloud Server Uptime and Maintenance Telemetry',
       slotZ: 8,
@@ -463,55 +463,42 @@ export default function Home() {
                   data-stack-slot
                   style={{ zIndex: item.slotZ }}
                 >
-                  <div className="scroll-stack-card service-stack-card">
-                    <div className="service-stack-card__header">
+                  <article className="scroll-stack-card service-stack-card">
+                    <header className="service-stack-card__header">
                       <span className="service-stack-num">
                         {item.num} / {String(servicesData.length).padStart(2, '0')}
                       </span>
-                    </div>
+                      <span className="service-stack-cat">{item.category}</span>
+                    </header>
                     <div className="service-stack-card__body">
-                      <div className="service-stack-browser-frame">
-                        <div className="service-browser-topbar">
-                          <div className="service-browser-dots">
-                            <span className="s-dot s-dot-red"></span>
-                            <span className="s-dot s-dot-yellow"></span>
-                            <span className="s-dot s-dot-green"></span>
-                          </div>
-                          <div className="service-browser-address">
-                            <i className="fa-solid fa-lock"></i>
-                            <span>{item.url}</span>
-                          </div>
-                        </div>
-                        <div className="service-browser-viewport">
-                          <img
-                            src={item.img}
-                            alt={item.alt}
-                            loading="lazy"
-                            className="service-browser-img"
-                          />
-                        </div>
-                      </div>
+                      <img
+                        src={item.img}
+                        alt={item.alt}
+                        loading="lazy"
+                        className="service-stack-img"
+                      />
                       <div className="service-stack-main">
                         <h3 className="service-stack-title">{item.title}</h3>
                         <p className="service-stack-desc">{item.desc}</p>
-                        <div className="service-stack-actions">
+                        <footer className="service-stack-actions">
                           <a
                             href="#contact"
-                            className="btn btn-primary btn-sm"
+                            className="service-cta-primary"
                             onClick={() => {
                               setFormData((prev) => ({ ...prev, service: item.contactParam }));
                             }}
                           >
-                            Start a Project <span className="arr">→</span>
+                            <span>Start a Project</span>
+                            <span className="arr" aria-hidden="true">→</span>
                           </a>
-                          <Link to="/services" className="btn btn-secondary btn-sm">
-                            View Details
+                          <Link to="/services" className="editorial-link service-cta-link">
+                            <span>View Details</span>
+                            <span className="arr" aria-hidden="true">→</span>
                           </Link>
-                        </div>
+                        </footer>
                       </div>
                     </div>
-                    <span className="scroll-stack-card__shade" aria-hidden="true"></span>
-                  </div>
+                  </article>
                 </div>
               ))}
               <div className="scroll-stack__end" id="servicesStackEnd" aria-hidden="true"></div>
