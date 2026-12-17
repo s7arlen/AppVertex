@@ -4104,6 +4104,22 @@ select.form-control option {
     border-color: rgba(255, 255, 255, 0.35);
     color: #ffffff !important;
   }
+
+  /* Prevent fixed background waves from washing out scrolled uncarded text in mobile dark mode */
+  [data-theme="dark"] .fixed-bg-ribbon-curves {
+    opacity: 0.24;
+  }
+
+  [data-theme="dark"] .fixed-bg-ribbon-curves path[fill="url(#fixedWaveFrosted)"] {
+    fill: rgba(18, 22, 34, 0.72);
+  }
+
+  [data-theme="dark"] #siteFooter {
+    background:
+      radial-gradient(80% 120% at 85% 15%, rgba(239, 135, 13, 0.10) 0%, transparent 60%),
+      radial-gradient(40% 40% at 10% 90%, rgba(255, 87, 34, 0.05) 0%, transparent 50%),
+      rgba(11, 13, 19, 0.92);
+  }
   .hero-metrics-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
