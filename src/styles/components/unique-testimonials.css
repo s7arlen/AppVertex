@@ -193,11 +193,13 @@
   box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
 }
 
-.anidea-testimonial-card:hover {
-  transform: translateY(-6px);
-  background-color: #cc4d08;
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 24px 48px -12px rgba(204, 77, 8, 0.4);
+@media (hover: hover) and (pointer: fine) {
+  .anidea-testimonial-card:hover {
+    transform: translateY(-6px);
+    background-color: #cc4d08;
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow: 0 24px 48px -12px rgba(204, 77, 8, 0.4);
+  }
 }
 
 .anidea-card-watermark {
@@ -218,10 +220,12 @@
   z-index: 0;
 }
 
-.anidea-testimonial-card:hover .anidea-card-watermark {
-  color: #ffffff;
-  opacity: 0.12;
-  transform: translate(-50%, -50%) scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .anidea-testimonial-card:hover .anidea-card-watermark {
+    color: #ffffff;
+    opacity: 0.12;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
 }
 
 .anidea-card-body,
@@ -255,9 +259,11 @@
   transition: color 500ms ease-out;
 }
 
-.anidea-testimonial-card:hover .anidea-quote-icon,
-.anidea-testimonial-card:hover .anidea-card-stars {
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .anidea-testimonial-card:hover .anidea-quote-icon,
+  .anidea-testimonial-card:hover .anidea-card-stars {
+    color: #ffffff;
+  }
 }
 
 .anidea-card-quote {
@@ -271,8 +277,10 @@
   transition: color 500ms ease-out;
 }
 
-.anidea-testimonial-card:hover .anidea-card-quote {
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .anidea-testimonial-card:hover .anidea-card-quote {
+    color: #ffffff;
+  }
 }
 
 .anidea-card-footer {
@@ -288,8 +296,10 @@
   border-top-color: rgba(255, 255, 255, 0.1);
 }
 
-.anidea-testimonial-card:hover .anidea-card-footer {
-  border-top-color: rgba(255, 255, 255, 0.25);
+@media (hover: hover) and (pointer: fine) {
+  .anidea-testimonial-card:hover .anidea-card-footer {
+    border-top-color: rgba(255, 255, 255, 0.25);
+  }
 }
 
 .anidea-card-avatar {
@@ -315,13 +325,15 @@
   font-weight: 800;
 }
 
-.anidea-testimonial-card:hover .anidea-card-avatar {
-  border-color: rgba(255, 255, 255, 0.35);
-}
+@media (hover: hover) and (pointer: fine) {
+  .anidea-testimonial-card:hover .anidea-card-avatar {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
 
-.anidea-testimonial-card:hover .anidea-card-avatar--initials {
-  background: rgba(0, 0, 0, 0.2);
-  color: #ffffff;
+  .anidea-testimonial-card:hover .anidea-card-avatar--initials {
+    background: rgba(0, 0, 0, 0.2);
+    color: #ffffff;
+  }
 }
 
 .anidea-card-author {
@@ -350,12 +362,14 @@
   transition: color 500ms ease-out;
 }
 
-.anidea-testimonial-card:hover .anidea-card-name {
-  color: #ffffff;
-}
+@media (hover: hover) and (pointer: fine) {
+  .anidea-testimonial-card:hover .anidea-card-name {
+    color: #ffffff;
+  }
 
-.anidea-testimonial-card:hover .anidea-card-role {
-  color: rgba(255, 255, 255, 0.92);
+  .anidea-testimonial-card:hover .anidea-card-role {
+    color: rgba(255, 255, 255, 0.92);
+  }
 }
 
 @media (max-width: 768px) {
@@ -365,6 +379,42 @@
 
   .work-testimonials-section {
     padding: 3.5rem 0 2.5rem;
+  }
+
+  .anidea-marquee-viewport {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 4%,
+      black 96%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 4%,
+      black 96%,
+      transparent 100%
+    );
+  }
+
+  .anidea-marquee-row {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+
+  .anidea-marquee-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .anidea-marquee-row--left .anidea-marquee-track,
+  .anidea-marquee-row--right .anidea-marquee-track {
+    animation: none;
+    transform: none;
   }
 
   .anidea-testimonial-card {

@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { StudioDataProvider, useStudioData } from './context/StudioDataContext';
 import BackgroundLayer from './components/BackgroundLayer';
@@ -8,18 +8,20 @@ import Footer from './components/Footer.jsx';
 import BottomDock from './components/BottomDock';
 import ScrollToTop from './components/ScrollToTop';
 import ScrollToTopOnRoute from './components/ScrollToTopOnRoute';
+import SeoHead from './components/SeoHead';
 
 import Home from './pages/Home';
-import Services from './pages/Services';
-import Work from './pages/Work';
-import Process from './pages/Process';
-import About from './pages/About';
-import Upskill from './pages/Upskill';
-import Contact from './pages/Contact';
-import Admin from './pages/Admin';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import Terms from './pages/Terms';
-import NotFound from './pages/NotFound';
+
+const Services = lazy(() => import('./pages/Services'));
+const Work = lazy(() => import('./pages/Work'));
+const Process = lazy(() => import('./pages/Process'));
+const About = lazy(() => import('./pages/About'));
+const Upskill = lazy(() => import('./pages/Upskill'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Admin = lazy(() => import('./pages/Admin'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const Terms = lazy(() => import('./pages/Terms'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 import './styles/style.css';
 
@@ -31,33 +33,36 @@ function MainLayout() {
 
   return (
     <>
+      <SeoHead />
       <ScrollToTopOnRoute />
       {!isAdmin && <BackgroundLayer />}
       {!isAdmin && <Navbar />}
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/index.html" element={<Home />} />
-        <Route path="/services" element={<Services />} />
-        <Route path="/services.html" element={<Services />} />
-        <Route path="/work" element={<Work />} />
-        <Route path="/work.html" element={<Work />} />
-        <Route path="/process" element={<Process />} />
-        <Route path="/process.html" element={<Process />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/about.html" element={<About />} />
-        <Route path="/upskill" element={<Upskill />} />
-        <Route path="/upskill.html" element={<Upskill />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/contact.html" element={<Contact />} />
-        <Route path="/privacy" element={<PrivacyPolicy />} />
-        <Route path="/privacy.html" element={<PrivacyPolicy />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/terms.html" element={<Terms />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/admin.html" element={<Admin />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/index.html" element={<Navigate to="/" replace />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/services.html" element={<Navigate to="/services" replace />} />
+          <Route path="/work" element={<Work />} />
+          <Route path="/work.html" element={<Navigate to="/work" replace />} />
+          <Route path="/process" element={<Process />} />
+          <Route path="/process.html" element={<Navigate to="/process" replace />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/about.html" element={<Navigate to="/about" replace />} />
+          <Route path="/upskill" element={<Upskill />} />
+          <Route path="/upskill.html" element={<Navigate to="/upskill" replace />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/contact.html" element={<Navigate to="/contact" replace />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/privacy.html" element={<Navigate to="/privacy" replace />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/terms.html" element={<Navigate to="/terms" replace />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin.html" element={<Navigate to="/admin" replace />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
 
       {!isAdmin && (
         <a

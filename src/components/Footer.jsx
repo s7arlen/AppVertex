@@ -29,7 +29,7 @@ export default function Footer() {
 
           {/* Col 2: Navigation */}
           <div className="footer-col">
-            <h4 className="footer-col-title">Navigation</h4>
+            <h2 className="footer-col-title">Navigation</h2>
             <ul className="footer-links-list">
               <li><Link to="/" className="footer-link">Home</Link></li>
               <li><Link to="/services" className="footer-link">Services</Link></li>
@@ -43,7 +43,7 @@ export default function Footer() {
 
           {/* Col 3: Services */}
           <div className="footer-col">
-            <h4 className="footer-col-title">Services</h4>
+            <h2 className="footer-col-title">Services</h2>
             <ul className="footer-links-list">
               <li><Link to="/services" className="footer-link">Website Development</Link></li>
               <li><Link to="/services" className="footer-link">Custom Web Applications</Link></li>
@@ -56,7 +56,7 @@ export default function Footer() {
 
           {/* Col 4: Connect */}
           <div className="footer-col">
-            <h4 className="footer-col-title">Connect</h4>
+            <h2 className="footer-col-title">Connect</h2>
             <ul className="footer-links-list">
               <li>
                 <a href={`mailto:${email}`} className="footer-link">

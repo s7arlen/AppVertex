@@ -170,6 +170,21 @@ const CASE_STUDIES = [
   }
 ];
 
+const WORK_FILTERS = [
+  { id: 'all', label: 'All Work' },
+  { id: 'institutional', label: 'Education' },
+  { id: 'saas', label: 'SaaS & Apps' },
+  { id: 'ecommerce', label: 'E-Commerce' }
+];
+
+const WORK_FILTER_COUNTS = WORK_FILTERS.reduce((acc, item) => {
+  acc[item.id] =
+    item.id === 'all'
+      ? CASE_STUDIES.length
+      : CASE_STUDIES.filter((study) => study.category === item.id).length;
+  return acc;
+}, {});
+
 function CaseStudyCard({ study, filter }) {
   const [activeTab, setActiveTab] = useState('outcomes');
   const isMatch = filter === 'all' || study.category === filter;
@@ -192,7 +207,7 @@ function CaseStudyCard({ study, filter }) {
           </Link>
         )}
         {study.image ? (
-          <img src={study.image} alt={study.title} loading="lazy" />
+          <img src={study.image} alt={study.title} loading="lazy" decoding="async" />
         ) : (
           study.customMedia
         )}
@@ -294,7 +309,7 @@ export default function Work() {
           {/* ═══════════════════════════════════════════════════
                SECTION 1: SUBPAGE HERO & ARCHITECTURAL PREMISE
                ═══════════════════════════════════════════════════ */}
-          <section className="subpage-hero" aria-label="Work Overview">
+          <section className="subpage-hero work-hero" aria-label="Work Overview">
               <div className="container subpage-hero-content">
                   <h1 className="subpage-title" style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.6rem)', marginBottom: '1.25rem' }}>
                       Real systems &amp; case studies<br />
@@ -314,40 +329,26 @@ export default function Work() {
                SECTION 2 & 3: FILTER BAR & FEATURED CASE STUDIES STACK
                ═══════════════════════════════════════════════════ */}
           <section className="container" id="caseStudiesSection" style={{ padding: '2.5rem 1.5rem 3.5rem' }}>
-              {/* Category Filter Tabs (An Idea Tech Mirrored) */}
-              <div className="work-filter-bar" role="group" aria-label="Filter case studies">
-                  <button
-                      type="button"
-                      aria-pressed={filter === 'all'}
-                      className={`work-filter-btn ${filter === 'all' ? 'active' : ''}`}
-                      onClick={() => setFilter('all')}
-                  >
-                      All Case Studies
-                  </button>
-                  <button
-                      type="button"
-                      aria-pressed={filter === 'institutional'}
-                      className={`work-filter-btn ${filter === 'institutional' ? 'active' : ''}`}
-                      onClick={() => setFilter('institutional')}
-                  >
-                      Education &amp; Institutional
-                  </button>
-                  <button
-                      type="button"
-                      aria-pressed={filter === 'saas'}
-                      className={`work-filter-btn ${filter === 'saas' ? 'active' : ''}`}
-                      onClick={() => setFilter('saas')}
-                  >
-                      SaaS &amp; Web Apps
-                  </button>
-                  <button
-                      type="button"
-                      aria-pressed={filter === 'ecommerce'}
-                      className={`work-filter-btn ${filter === 'ecommerce' ? 'active' : ''}`}
-                      onClick={() => setFilter('ecommerce')}
-                  >
-                      Brand &amp; E-Commerce
-                  </button>
+              <h2 className="sr-only">Selected Case Studies</h2>
+              {/* Category Filter Bar */}
+              <div className="work-filter-wrap">
+                <div className="work-filter-bar" role="group" aria-label="Filter case studies">
+                  {WORK_FILTERS.map((item) => {
+                    const isActive = filter === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        className={`work-filter-btn ${isActive ? 'active' : ''}`}
+                        onClick={() => setFilter(item.id)}
+                      >
+                        <span>{item.label}</span>
+                        <span className="work-filter-count">{WORK_FILTER_COUNTS[item.id]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
       
               {/* Interactive Tabbed Case Drawer Grid */}

@@ -209,6 +209,7 @@ export default function Services() {
             src={assetUrl(srv.img)}
             alt={srv.alt}
             loading="lazy"
+            decoding="async"
             draggable={false}
             className="minimal-card-img"
           />

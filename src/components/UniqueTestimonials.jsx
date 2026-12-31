@@ -1,7 +1,13 @@
 import { assetUrl } from '../utils/assetHelper';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useStudioData, DEFAULT_TESTIMONIALS } from '../context/StudioDataContext';
 import '../styles/components/unique-testimonials.css';
+
+const MOBILE_BREAKPOINT_QUERY = '(max-width: 768px)';
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+const MOBILE_RESUME_DELAY_MS = 1200;
+const MOBILE_SPEED_PX_PER_SEC = 34;
+const MOBILE_REDUCED_SPEED_PX_PER_SEC = 14;
 
 function getDeletedTestimonialIds() {
   try {
@@ -124,8 +130,11 @@ function TestimonialCard({ item }) {
           <img
             src={avatarSrc}
             alt={item.name}
+            width={42}
+            height={42}
             className="anidea-card-avatar"
             loading="lazy"
+            decoding="async"
             onError={() => setImgFailed(true)}
           />
         ) : (
@@ -140,6 +149,181 @@ function TestimonialCard({ item }) {
       </div>
     </article>
   );
+}
+
+function getGroupHalfWidth(rowEl) {
+  const firstGroup = rowEl?.querySelector('.anidea-marquee-group');
+  if (!firstGroup) return 0;
+  return firstGroup.getBoundingClientRect().width;
+}
+
+function attachMobileMarqueeRow(rowEl, direction, stateRef) {
+  if (!rowEl) return null;
+
+  let halfWidth = getGroupHalfWidth(rowEl);
+  let maxScrollLeft = Math.max(0, rowEl.scrollWidth - rowEl.clientWidth);
+  let safeUpper = halfWidth > 0 ? Math.min(halfWidth * 1.25, Math.max(0, maxScrollLeft - 16)) : 0;
+  let safeLower = halfWidth > 0 ? Math.max(0, safeUpper - halfWidth) : 0;
+
+  // Start near the middle of the safe range so users can immediately swipe either direction
+  let accum =
+    halfWidth > 0
+      ? direction > 0
+        ? safeLower + halfWidth * 0.25
+        : safeUpper - halfWidth * 0.25
+      : 0;
+
+  if (halfWidth > 0) {
+    rowEl.scrollLeft = accum;
+  }
+
+  let lastAppliedScrollLeft = rowEl.scrollLeft;
+  let isTouching = false;
+  let isPaused = false;
+  let resumeTimer = null;
+
+  const recalcBounds = () => {
+    halfWidth = getGroupHalfWidth(rowEl);
+    maxScrollLeft = Math.max(0, rowEl.scrollWidth - rowEl.clientWidth);
+    if (halfWidth <= 0 || maxScrollLeft <= halfWidth) {
+      safeUpper = maxScrollLeft;
+      safeLower = 0;
+      return;
+    }
+    safeUpper = Math.min(halfWidth * 1.25, Math.max(0, maxScrollLeft - 16));
+    safeLower = Math.max(0, safeUpper - halfWidth);
+  };
+
+  const clearResumeTimer = () => {
+    if (resumeTimer !== null) {
+      window.clearTimeout(resumeTimer);
+      resumeTimer = null;
+    }
+  };
+
+  const normalizeAccumToSafeRange = () => {
+    if (halfWidth <= 0 || maxScrollLeft < halfWidth) return;
+    while (accum >= safeUpper && accum - halfWidth >= 0) {
+      accum -= halfWidth;
+    }
+    while (accum <= safeLower && accum + halfWidth <= maxScrollLeft) {
+      accum += halfWidth;
+    }
+  };
+
+  const scheduleResume = () => {
+    clearResumeTimer();
+    resumeTimer = window.setTimeout(() => {
+      resumeTimer = null;
+      if (isTouching) return;
+      recalcBounds();
+      accum = rowEl.scrollLeft;
+      normalizeAccumToSafeRange();
+      if (Math.abs(rowEl.scrollLeft - accum) > 1) {
+        rowEl.scrollLeft = accum;
+      }
+      lastAppliedScrollLeft = rowEl.scrollLeft;
+      isPaused = false;
+    }, MOBILE_RESUME_DELAY_MS);
+  };
+
+  const onTouchStart = () => {
+    isTouching = true;
+    isPaused = true;
+    clearResumeTimer();
+  };
+
+  const onTouchEnd = () => {
+    isTouching = false;
+    accum = rowEl.scrollLeft;
+    lastAppliedScrollLeft = rowEl.scrollLeft;
+    scheduleResume();
+  };
+
+  const onPointerDown = (e) => {
+    if (e.pointerType === 'mouse') return;
+    onTouchStart();
+  };
+
+  const onPointerUp = (e) => {
+    if (e.pointerType === 'mouse') return;
+    onTouchEnd();
+  };
+
+  const onWheel = () => {
+    isPaused = true;
+    accum = rowEl.scrollLeft;
+    lastAppliedScrollLeft = rowEl.scrollLeft;
+    scheduleResume();
+  };
+
+  const onScroll = () => {
+    const current = rowEl.scrollLeft;
+    // Ignore async scroll events caused by our own rAF scrollLeft updates
+    if (!isTouching && !isPaused && Math.abs(current - lastAppliedScrollLeft) <= 3) {
+      return;
+    }
+    accum = current;
+    lastAppliedScrollLeft = current;
+    isPaused = true;
+    if (!isTouching) {
+      scheduleResume();
+    }
+  };
+
+  const resizeObserver =
+    typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          recalcBounds();
+        })
+      : null;
+
+  if (resizeObserver) {
+    resizeObserver.observe(rowEl);
+    const firstGroup = rowEl.querySelector('.anidea-marquee-group');
+    if (firstGroup) resizeObserver.observe(firstGroup);
+  }
+
+  rowEl.addEventListener('touchstart', onTouchStart, { passive: true });
+  rowEl.addEventListener('touchend', onTouchEnd, { passive: true });
+  rowEl.addEventListener('touchcancel', onTouchEnd, { passive: true });
+  rowEl.addEventListener('pointerdown', onPointerDown, { passive: true });
+  rowEl.addEventListener('pointerup', onPointerUp, { passive: true });
+  rowEl.addEventListener('pointercancel', onPointerUp, { passive: true });
+  rowEl.addEventListener('wheel', onWheel, { passive: true });
+  rowEl.addEventListener('scroll', onScroll, { passive: true });
+
+  const step = (dtSeconds) => {
+    if (isPaused || isTouching || halfWidth <= 0 || maxScrollLeft <= 0) return;
+    if (!stateRef.current.isVisible || stateRef.current.isHidden) return;
+
+    const speed = stateRef.current.reducedMotion
+      ? MOBILE_REDUCED_SPEED_PX_PER_SEC
+      : MOBILE_SPEED_PX_PER_SEC;
+
+    accum += direction * speed * dtSeconds;
+    normalizeAccumToSafeRange();
+
+    rowEl.scrollLeft = accum;
+    lastAppliedScrollLeft = rowEl.scrollLeft;
+  };
+
+  return {
+    step,
+    cleanup: () => {
+      clearResumeTimer();
+      if (resizeObserver) resizeObserver.disconnect();
+      rowEl.removeEventListener('touchstart', onTouchStart);
+      rowEl.removeEventListener('touchend', onTouchEnd);
+      rowEl.removeEventListener('touchcancel', onTouchEnd);
+      rowEl.removeEventListener('pointerdown', onPointerDown);
+      rowEl.removeEventListener('pointerup', onPointerUp);
+      rowEl.removeEventListener('pointercancel', onPointerUp);
+      rowEl.removeEventListener('wheel', onWheel);
+      rowEl.removeEventListener('scroll', onScroll);
+      rowEl.scrollLeft = 0;
+    }
+  };
 }
 
 export default function UniqueTestimonials({
@@ -159,9 +343,119 @@ export default function UniqueTestimonials({
 }) {
   const { testimonials } = useStudioData();
   const { row1, row2 } = buildMarqueeRows(testimonials);
+  const sectionRef = useRef(null);
+  const row1Ref = useRef(null);
+  const row2Ref = useRef(null);
+  const visibilityStateRef = useRef({
+    isVisible: true,
+    isHidden: typeof document !== 'undefined' ? document.hidden : false,
+    reducedMotion: false
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+
+    const mobileQuery = window.matchMedia(MOBILE_BREAKPOINT_QUERY);
+    const reducedQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+    visibilityStateRef.current.reducedMotion = reducedQuery.matches;
+
+    let rafId = null;
+    let lastTimestamp = 0;
+    let controllers = [];
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastTimestamp = 0;
+    };
+
+    const teardownMobile = () => {
+      stopLoop();
+      controllers.forEach((ctrl) => ctrl.cleanup());
+      controllers = [];
+    };
+
+    const tick = (timestamp) => {
+      if (lastTimestamp === 0) {
+        lastTimestamp = timestamp;
+      }
+      const dtSeconds = Math.min(0.05, Math.max(0, (timestamp - lastTimestamp) / 1000));
+      lastTimestamp = timestamp;
+
+      controllers.forEach((ctrl) => ctrl.step(dtSeconds));
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const startMobile = () => {
+      teardownMobile();
+      if (!mobileQuery.matches) return;
+
+      const c1 = attachMobileMarqueeRow(row1Ref.current, 1, visibilityStateRef);
+      const c2 = row2Ref.current
+        ? attachMobileMarqueeRow(row2Ref.current, -1, visibilityStateRef)
+        : null;
+      controllers = [c1, c2].filter(Boolean);
+
+      if (controllers.length > 0) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const onMobileChange = () => {
+      if (mobileQuery.matches) {
+        startMobile();
+      } else {
+        teardownMobile();
+      }
+    };
+
+    const onReducedMotionChange = () => {
+      visibilityStateRef.current.reducedMotion = reducedQuery.matches;
+    };
+
+    const onVisibilityChange = () => {
+      visibilityStateRef.current.isHidden = document.hidden;
+      lastTimestamp = 0;
+    };
+
+    const intersectionObserver =
+      typeof IntersectionObserver !== 'undefined' && sectionRef.current
+        ? new IntersectionObserver(
+            (entries) => {
+              const entry = entries[0];
+              visibilityStateRef.current.isVisible = entry ? entry.isIntersecting : true;
+              lastTimestamp = 0;
+            },
+            { rootMargin: '120px 0px' }
+          )
+        : null;
+
+    if (intersectionObserver && sectionRef.current) {
+      intersectionObserver.observe(sectionRef.current);
+    }
+
+    if (mobileQuery.matches) {
+      startMobile();
+    }
+
+    mobileQuery.addEventListener('change', onMobileChange);
+    reducedQuery.addEventListener('change', onReducedMotionChange);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      teardownMobile();
+      if (intersectionObserver) intersectionObserver.disconnect();
+      mobileQuery.removeEventListener('change', onMobileChange);
+      reducedQuery.removeEventListener('change', onReducedMotionChange);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [row1.length, row2.length]);
 
   return (
     <section
+      ref={sectionRef}
       id={id}
       className={`unique-testimonials-section ${sectionClassName}`.trim()}
     >
@@ -183,7 +477,7 @@ export default function UniqueTestimonials({
 
       <div className="anidea-marquee-viewport">
         {/* Row 1: Continuous Right-to-Left */}
-        <div className="anidea-marquee-row anidea-marquee-row--left">
+        <div ref={row1Ref} className="anidea-marquee-row anidea-marquee-row--left">
           <div className="anidea-marquee-track">
             <div className="anidea-marquee-group">
               {row1.map((item, idx) => (
@@ -206,7 +500,7 @@ export default function UniqueTestimonials({
 
         {/* Row 2: Continuous Opposing Left-to-Right */}
         {row2.length > 0 && (
-          <div className="anidea-marquee-row anidea-marquee-row--right">
+          <div ref={row2Ref} className="anidea-marquee-row anidea-marquee-row--right">
             <div className="anidea-marquee-track">
               <div className="anidea-marquee-group">
                 {row2.map((item, idx) => (

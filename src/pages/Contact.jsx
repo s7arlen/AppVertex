@@ -270,21 +270,21 @@ export default function Contact() {
                                     <div className="commitment-item">
                                         <span className="commitment-num">01</span>
                                         <div>
-                                            <h4>Honest Recommendations</h4>
+                                            <h3>Honest Recommendations</h3>
                                             <p>If your existing tools already do the job, we tell you directly instead of proposing custom software.</p>
                                         </div>
                                     </div>
                                     <div className="commitment-item">
                                         <span className="commitment-num">02</span>
                                         <div>
-                                            <h4>Practical assessment</h4>
+                                            <h3>Practical assessment</h3>
                                             <p>We identify where customer enquiries stall, where delivery slows down, and where workarounds occur.</p>
                                         </div>
                                     </div>
                                     <div className="commitment-item">
                                         <span className="commitment-num">03</span>
                                         <div>
-                                            <h4>A Practical Next Step</h4>
+                                            <h3>A Practical Next Step</h3>
                                             <p>You leave the call with a practical next step: whether to update your website, adjust an internal routine, or build software.</p>
                                         </div>
                                     </div>

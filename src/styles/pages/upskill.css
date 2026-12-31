@@ -2,8 +2,8 @@
            UPSKILL ACADEMY COMPREHENSIVE STYLES (AN IDEATECH MIRRORED)
            Preserving AppVertex Theme, Flame Accent, Dual Mode
            ═══════════════════════════════════════════════════════════════ */
-        .upskill-hero {
-            padding: calc(72px + 2.25rem) 1.5rem 1.25rem;
+        .subpage-hero.upskill-hero {
+            padding: calc(72px + 4.25rem) 1.5rem 1.25rem;
             min-height: unset;
             text-align: center;
             position: relative;
@@ -466,8 +466,8 @@
             .telemetry-card {
                 padding: 1.75rem 1.5rem;
             }
-            .upskill-hero {
-                padding: 5.25rem 1rem 1.25rem;
+            .subpage-hero.upskill-hero {
+                padding: calc(68px + 3rem) 1rem 1.25rem;
             }
             .upskill-hero .subpage-title {
                 margin-bottom: 0.85rem;

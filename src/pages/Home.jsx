@@ -364,7 +364,7 @@ export default function Home() {
   ];
 
   return (
-    <main>
+    <main id="mainContent">
       {/* ═══════════════════════════════════════════════════
            SECTION C: HERO SECTION
            ═══════════════════════════════════════════════════ */}
@@ -475,6 +475,7 @@ export default function Home() {
                         src={item.img}
                         alt={item.alt}
                         loading="lazy"
+                        decoding="async"
                         className="service-stack-img"
                       />
                       <div className="service-stack-main">
@@ -693,7 +694,8 @@ export default function Home() {
                       <img
                         src={assetUrl(proj.previewImage || proj.image || '/hero-devices.png')}
                         alt={proj.altText || proj.title || proj.name || 'Featured Project'}
-                        loading="eager"
+                        loading={idx === activeIndex ? 'eager' : 'lazy'}
+                        decoding="async"
                         onError={(e) => {
                           if (e.currentTarget.dataset.fbApplied) return;
                           e.currentTarget.dataset.fbApplied = '1';
