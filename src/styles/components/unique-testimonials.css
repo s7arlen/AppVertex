@@ -202,32 +202,6 @@
   }
 }
 
-.anidea-card-watermark {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 62%;
-  max-width: 240px;
-  height: auto;
-  transform: translate(-50%, -50%);
-  color: var(--text-primary);
-  opacity: 0.04;
-  pointer-events: none;
-  transition:
-    opacity 700ms ease-out,
-    transform 700ms ease-out,
-    color 500ms ease-out;
-  z-index: 0;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .anidea-testimonial-card:hover .anidea-card-watermark {
-    color: #ffffff;
-    opacity: 0.12;
-    transform: translate(-50%, -50%) scale(1.06);
-  }
-}
-
 .anidea-card-body,
 .anidea-card-footer {
   position: relative;

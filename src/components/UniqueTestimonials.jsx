@@ -87,24 +87,6 @@ function TestimonialCard({ item }) {
 
   return (
     <article className="anidea-testimonial-card">
-      <svg
-        className="anidea-card-watermark"
-        viewBox="0 0 120 120"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M60 12L104 37.5V88.5L60 114L16 88.5V37.5L60 12Z"
-          stroke="currentColor"
-          strokeWidth="2.2"
-        />
-        <path
-          d="M60 12V63M60 63L104 37.5M60 63L16 37.5"
-          stroke="currentColor"
-          strokeWidth="2.2"
-        />
-      </svg>
-
       <div className="anidea-card-body">
         <div className="anidea-card-top">
           <svg
