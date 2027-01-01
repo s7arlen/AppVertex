@@ -141,11 +141,11 @@ const CASE_STUDIES = [
     tag: 'Active Deployments',
     title: 'More Case Studies In Pipeline',
     desc: 'We are documenting upcoming enterprise SaaS architectures, medical portals, and automated logistics platforms scheduled for production deployment.',
-    customStyle: { border: '2px dashed var(--border)', background: 'rgba(0,0,0,0.01)' },
+    isPlaceholder: true,
     customMedia: (
-      <div style={{ textAlign: 'center', padding: '2rem' }}>
-        <i className="fa-solid fa-layer-group" style={{ fontSize: '2.5rem', color: 'var(--burgundy, #EF870D)', opacity: '0.6', marginBottom: '0.75rem' }}></i>
-        <span style={{ display: 'block', fontFamily: "'JetBrains Mono', monospace", fontSize: '0.85rem', fontWeight: '700', color: 'var(--text-secondary)' }}>IN DEPLOYMENT // 2026</span>
+      <div style={{ textAlign: 'center', padding: '1.25rem' }}>
+        <i className="fa-solid fa-layer-group" style={{ fontSize: '2rem', color: 'var(--burgundy, #EF870D)', opacity: '0.7', marginBottom: '0.55rem' }}></i>
+        <span style={{ display: 'block', fontFamily: "'JetBrains Mono', monospace", fontSize: '0.78rem', fontWeight: '700', color: 'var(--text-secondary)' }}>IN DEPLOYMENT // 2026</span>
       </div>
     ),
     client: 'Confidential Active Builds',
@@ -185,17 +185,30 @@ const WORK_FILTER_COUNTS = WORK_FILTERS.reduce((acc, item) => {
   return acc;
 }, {});
 
-function CaseStudyCard({ study, filter }) {
+const CASE_DRAWER_TABS = [
+  { id: 'outcomes', label: 'Outcomes' },
+  { id: 'challenge', label: 'Bottleneck' },
+  { id: 'architecture', label: 'Architecture' }
+];
+
+function CaseStudyCard({ study, index, filter }) {
   const [activeTab, setActiveTab] = useState('outcomes');
+  const [isExpanded, setIsExpanded] = useState(false);
   const isMatch = filter === 'all' || study.category === filter;
+  const activeItems =
+    activeTab === 'outcomes'
+      ? study.outcomes
+      : activeTab === 'challenge'
+        ? study.challenges
+        : study.architecture;
+  const drawerId = `case-drawer-${study.id}`;
 
   return (
-    <div
-      className={`case-card ${isMatch ? '' : 'is-hidden'}`}
+    <article
+      className={`case-card ${study.isPlaceholder ? 'case-card--pipeline' : ''} ${isMatch ? '' : 'is-hidden'}`.trim()}
       data-category={study.category}
-      style={study.customStyle || {}}
     >
-      <div className="case-media" style={study.customMedia ? { display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--surface-raised, #FAF8F5)' } : {}}>
+      <div className={`case-media ${study.customMedia ? 'case-media--placeholder' : ''}`.trim()}>
         <span className="case-media-tag">{study.tag}</span>
         {study.externalLink ? (
           <a href={study.link} target="_blank" rel="noopener noreferrer" className="case-action-btn" aria-label={`Open ${study.title}`}>
@@ -215,74 +228,27 @@ function CaseStudyCard({ study, filter }) {
 
       <div className="case-body">
         <div className="case-content-top">
+          <div className="case-row-meta">
+            <span className="case-row-index">{String(index + 1).padStart(2, '0')}</span>
+            <span className="case-row-divider" aria-hidden="true">/</span>
+            <span className="case-client">{study.client}</span>
+          </div>
           <h3 className="case-title">{study.title}</h3>
           <p className="case-desc">{study.desc}</p>
         </div>
 
-        {/* ── INTERACTIVE TABBED CASE DRAWER ── */}
-        <div className="case-outcomes">
-          <div className="case-drawer-nav" role="tablist" aria-label={`${study.title} details`}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'outcomes'}
-              className={`case-drawer-tab-btn tab-outcomes ${activeTab === 'outcomes' ? 'active' : ''}`}
-              onClick={() => setActiveTab('outcomes')}
-            >
-              <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
-              <span>Key Outcomes</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'challenge'}
-              className={`case-drawer-tab-btn tab-challenge ${activeTab === 'challenge' ? 'active' : ''}`}
-              onClick={() => setActiveTab('challenge')}
-            >
-              <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-              <span>The Bottleneck</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'architecture'}
-              className={`case-drawer-tab-btn tab-architecture ${activeTab === 'architecture' ? 'active' : ''}`}
-              onClick={() => setActiveTab('architecture')}
-            >
-              <i className="fa-solid fa-code-branch" aria-hidden="true"></i>
-              <span>Architecture</span>
-            </button>
-          </div>
-
-          <div key={activeTab} className="case-drawer-panel" role="tabpanel">
-            <ul className="case-outcomes-list">
-              {activeTab === 'outcomes' &&
-                study.outcomes.map((item, idx) => (
-                  <li key={idx} className="drawer-item-outcome">
-                    <i className="fa-solid fa-circle-check outcome-icon"></i>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              {activeTab === 'challenge' &&
-                study.challenges.map((item, idx) => (
-                  <li key={idx} className="drawer-item-challenge">
-                    <i className="fa-solid fa-circle-exclamation challenge-icon"></i>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              {activeTab === 'architecture' &&
-                study.architecture.map((item, idx) => (
-                  <li key={idx} className="drawer-item-architecture">
-                    <i className="fa-solid fa-layer-group arch-icon"></i>
-                    <span>{item}</span>
-                  </li>
-                ))}
-            </ul>
-          </div>
-        </div>
-
         <div className="case-footer">
-          <span className="case-client">Client: {study.client}</span>
+          <button
+            type="button"
+            className={`case-dossier-toggle ${isExpanded ? 'is-open' : ''}`}
+            aria-expanded={isExpanded}
+            aria-controls={drawerId}
+            onClick={() => setIsExpanded((prev) => !prev)}
+          >
+            <span>{isExpanded ? 'Hide Dossier' : 'Case Dossier'}</span>
+            <i className="fa-solid fa-chevron-down" aria-hidden="true"></i>
+          </button>
+
           {study.externalLink ? (
             <a href={study.link} target="_blank" rel="noopener noreferrer" className="case-cta-link">
               <span>{study.ctaText || 'Read Case Study'}</span>
@@ -296,7 +262,42 @@ function CaseStudyCard({ study, filter }) {
           )}
         </div>
       </div>
-    </div>
+
+      {isExpanded && (
+        <div id={drawerId} className="case-outcomes">
+          <div className="case-drawer-nav" role="tablist" aria-label={`${study.title} details`}>
+            {CASE_DRAWER_TABS.map((tab) => {
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`case-drawer-tab-btn ${isSelected ? 'active' : ''}`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div key={activeTab} className="case-drawer-panel" role="tabpanel">
+            <ul className="case-outcomes-list">
+              {activeItems.map((item, idx) => (
+                <li key={idx}>
+                  <span className="case-drawer-index" aria-hidden="true">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </article>
   );
 }
 
@@ -351,10 +352,10 @@ export default function Work() {
                 </div>
               </div>
       
-              {/* Interactive Tabbed Case Drawer Grid */}
+              {/* Compact Horizontal Dossier Grid */}
               <div className="work-grid" id="caseStudiesGrid">
-                {CASE_STUDIES.map((study) => (
-                  <CaseStudyCard key={study.id} study={study} filter={filter} />
+                {CASE_STUDIES.map((study, idx) => (
+                  <CaseStudyCard key={study.id} study={study} index={idx} filter={filter} />
                 ))}
               </div>
           </section>

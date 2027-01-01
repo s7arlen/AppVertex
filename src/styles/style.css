@@ -1905,8 +1905,14 @@ html:not([data-theme="dark"]) .hero-btn-pill-secondary:hover {
   flex-direction: column;
   justify-content: space-between;
   gap: 1.35rem;
-  background: var(--surface);
+  background:
+    radial-gradient(120% 95% at 100% 0%, rgba(239, 135, 13, 0.08) 0%, rgba(239, 135, 13, 0) 58%),
+    linear-gradient(145deg, #ffffff 0%, #fcf8f3 56%, #f6ede2 100%);
   position: relative;
+}
+
+[data-theme="dark"] .service-stack-card {
+  background: var(--surface);
 }
 
 .service-stack-card__header {
