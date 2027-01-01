@@ -1,10 +1,118 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import '../styles/pages/process.css';
 
+const PROCESS_PHASES = [
+  {
+    num: '01',
+    label: 'Phase 01',
+    title: 'Discovery, Scope & PRD',
+    subtitle: 'Aligning on goals, architecture, and fixed deliverables before code.',
+    points: [
+      {
+        title: 'Workflow Audit',
+        desc: 'Map bottlenecks, user flows, and core goals.'
+      },
+      {
+        title: 'System Architecture',
+        desc: 'Define schemas, APIs, and security boundaries.'
+      },
+      {
+        title: 'Fixed PRD & Sprints',
+        desc: 'Lock feature scope, milestones, and timelines.'
+      }
+    ],
+    deliverables: [
+      'Approved PRD & Scope',
+      'Database Schemas',
+      'Fixed Sprint Timeline',
+      'Integration Audit'
+    ]
+  },
+  {
+    num: '02',
+    label: 'Phase 02',
+    title: 'Build & Beta',
+    subtitle: 'Production engineering with weekly live visibility from sprint one.',
+    points: [
+      {
+        title: 'Modular Engineering',
+        desc: 'Scalable TypeScript UI, APIs, and database layers.'
+      },
+      {
+        title: 'Live Staging Sandbox',
+        desc: 'Private preview URL updated weekly for real-time QA.'
+      },
+      {
+        title: 'Weekly Async Demos',
+        desc: 'Short video walkthroughs and fast milestone feedback.'
+      }
+    ],
+    deliverables: [
+      'Private Staging URL',
+      'Full Git Repository Access',
+      'Weekly Demo Walkthroughs',
+      'Working Auth & Database CRUD'
+    ]
+  },
+  {
+    num: '03',
+    label: 'Phase 03',
+    title: 'Review, Revise & Launch',
+    subtitle: 'Cross-device QA, zero-downtime deployment, and full IP handover.',
+    points: [
+      {
+        title: 'Cross-Device QA',
+        desc: 'End-to-end testing across mobile, tablet, and desktop.'
+      },
+      {
+        title: 'Speed & Security',
+        desc: '95+ Core Web Vitals, SSL, and hardened secrets.'
+      },
+      {
+        title: 'Zero-Downtime Go-Live',
+        desc: 'Clean DNS cutover and 100% repository ownership.'
+      }
+    ],
+    deliverables: [
+      'Live Production Launch',
+      '100% Code & IP Ownership',
+      'Admin Handover Guide',
+      '30-Day Bug Warranty'
+    ]
+  },
+  {
+    num: '04',
+    label: 'Phase 04',
+    title: 'Maintain & Evolve',
+    subtitle: 'Proactive uptime monitoring, fast SLA, and iterative growth sprints.',
+    points: [
+      {
+        title: 'Proactive System Care',
+        desc: '24/7 uptime monitoring, backups, and security patches.'
+      },
+      {
+        title: 'Rapid Incident SLA',
+        desc: 'Under 1-hour response for mission-critical issues.'
+      },
+      {
+        title: 'Iterative Sprints',
+        desc: 'Flexible roadmaps for new features and integrations.'
+      }
+    ],
+    deliverables: [
+      'Annual Maintenance (AMC)',
+      'Monthly Health & Uptime Reports',
+      'Priority Engineering Hotline',
+      'Quarterly Feature Roadmaps'
+    ]
+  }
+];
+
 export default function Process() {
   useScrollReveal();
+  const [expandedPhase, setExpandedPhase] = useState('01');
 
   return (
     <main id="mainContent">
@@ -38,185 +146,78 @@ export default function Process() {
             </div>
     
             <div className="phases-stack">
-                {/* PHASE 1: DISCOVERY, SCOPE & PRD */}
-                <div className="phase-block">
-                    <div className="phase-header">
-                        <div className="phase-num-title">
-                            <span className="phase-badge-num">Phase 1</span>
-                            <h3 className="phase-title">Discovery, Scope &amp; PRD</h3>
+                {PROCESS_PHASES.map((phase) => {
+                  const isOpen = expandedPhase === phase.num;
+                  const panelId = `phase-panel-${phase.num}`;
+                  return (
+                    <div key={phase.num} className="phase-row">
+                      <div className="phase-rail" aria-hidden="true">
+                        <span className="phase-rail-node">{phase.num}</span>
+                      </div>
+
+                      <article className={`phase-block ${isOpen ? 'is-open' : ''}`.trim()}>
+                        <button
+                          type="button"
+                          className="phase-mobile-trigger"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() =>
+                            setExpandedPhase((prev) => (prev === phase.num ? null : phase.num))
+                          }
+                        >
+                          <span className="phase-mobile-trigger-left">
+                            <span className="phase-mobile-num" aria-hidden="true">{phase.num}</span>
+                            <span className="phase-mobile-title">{phase.title}</span>
+                          </span>
+                          <i className="fa-solid fa-chevron-down phase-mobile-chevron" aria-hidden="true"></i>
+                        </button>
+
+                        <div id={panelId} className="phase-body-wrap">
+                          <div className="phase-main">
+                            <header className="phase-header">
+                              <div className="phase-eyebrow-row">
+                                <span className="phase-badge-num">{phase.label}</span>
+                              </div>
+                              <h3 className="phase-title">{phase.title}</h3>
+                              <p className="phase-sub">{phase.subtitle}</p>
+                            </header>
+
+                            <div className="phase-points-list">
+                              {phase.points.map((point, idx) => (
+                                <div key={point.title} className="phase-point-item">
+                                  <span className="phase-point-index" aria-hidden="true">
+                                    {String(idx + 1).padStart(2, '0')}
+                                  </span>
+                                  <div>
+                                    <h4>{point.title}</h4>
+                                    <p>{point.desc}</p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <aside className="phase-deliverables-box" aria-label={`${phase.title} Deliverables`}>
+                            <div className="deliverables-header">
+                              <span className="deliverables-lbl">Phase Deliverables</span>
+                              <span className="deliverables-count" aria-hidden="true">
+                                {String(phase.deliverables.length).padStart(2, '0')}
+                              </span>
+                            </div>
+                            <ul className="deliverables-chips">
+                              {phase.deliverables.map((item) => (
+                                <li key={item} className="deliv-chip-item">
+                                  <i className="fa-solid fa-check" aria-hidden="true"></i>
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </aside>
                         </div>
-                        <p className="phase-sub">Aligning on business goals, architecture, and fixed deliverables before writing code.</p>
+                      </article>
                     </div>
-                    <div className="phase-content-grid">
-                        <div className="phase-points-list">
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>Workflow Audit</h4>
-                                    <p>Identify bottlenecks, customer touchpoints, and core operational objectives.</p>
-                                </div>
-                            </div>
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>System Architecture</h4>
-                                    <p>Map data schemas, third-party API integrations, and security constraints.</p>
-                                </div>
-                            </div>
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>Fixed PRD &amp; Sprints</h4>
-                                    <p>Finalize formal feature specifications, milestones, and guaranteed timelines.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="phase-deliverables-box">
-                            <span className="deliverables-lbl">Phase Deliverables</span>
-                            <div className="deliverables-chips">
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Approved PRD &amp; Scope</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Database Schemas</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Fixed Sprint Timeline</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Integration Audit</span></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-    
-                {/* PHASE 2: BUILD & BETA */}
-                <div className="phase-block">
-                    <div className="phase-header">
-                        <div className="phase-num-title">
-                            <span className="phase-badge-num">Phase 2</span>
-                            <h3 className="phase-title">Build &amp; Beta</h3>
-                        </div>
-                        <p className="phase-sub">Engineering production-grade software with live visibility from sprint one.</p>
-                    </div>
-                    <div className="phase-content-grid">
-                        <div className="phase-points-list">
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>Modular Engineering</h4>
-                                    <p>Clean, scalable TypeScript components with modern databases and APIs.</p>
-                                </div>
-                            </div>
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>Live Staging Sandbox</h4>
-                                    <p>Private preview URL updated weekly to test functional features in real time.</p>
-                                </div>
-                            </div>
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>Weekly Async Demos</h4>
-                                    <p>Screen-recorded walkthroughs and rapid feedback loops at every milestone.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="phase-deliverables-box">
-                            <span className="deliverables-lbl">Phase Deliverables</span>
-                            <div className="deliverables-chips">
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Private Staging URL</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Full Git Repository Access</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Weekly Demo Walkthroughs</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Working Auth &amp; Database CRUD</span></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-    
-                {/* PHASE 3: REVIEW, REVISE & LAUNCH */}
-                <div className="phase-block">
-                    <div className="phase-header">
-                        <div className="phase-num-title">
-                            <span className="phase-badge-num">Phase 3</span>
-                            <h3 className="phase-title">Review, Revise &amp; Launch</h3>
-                        </div>
-                        <p className="phase-sub">Rigorous cross-device testing, zero-downtime deployment, and complete IP transfer.</p>
-                    </div>
-                    <div className="phase-content-grid">
-                        <div className="phase-points-list">
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>Cross-Device QA &amp; UAT</h4>
-                                    <p>Comprehensive user journey testing across mobile, tablet, and desktop.</p>
-                                </div>
-                            </div>
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>Speed &amp; Security Hardening</h4>
-                                    <p>95+ Core Web Vitals optimization, SSL certification, and hardened secrets.</p>
-                                </div>
-                            </div>
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>Zero-Downtime Go-Live</h4>
-                                    <p>Flawless DNS cutover, mail authentication, and full IP handover.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="phase-deliverables-box">
-                            <span className="deliverables-lbl">Phase Deliverables</span>
-                            <div className="deliverables-chips">
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Live Production Launch</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>100% Code &amp; IP Ownership</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Admin Handover Guide</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>30-Day Bug Warranty</span></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-    
-                {/* PHASE 4: MAINTAIN & EVOLVE */}
-                <div className="phase-block">
-                    <div className="phase-header">
-                        <div className="phase-num-title">
-                            <span className="phase-badge-num">Phase 4</span>
-                            <h3 className="phase-title">Maintain &amp; Evolve</h3>
-                        </div>
-                        <p className="phase-sub">Dependable post-launch care, continuous monitoring, and on-demand feature sprints.</p>
-                    </div>
-                    <div className="phase-content-grid">
-                        <div className="phase-points-list">
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>Proactive System Care</h4>
-                                    <p>Continuous uptime monitoring, automated backups, and security patching.</p>
-                                </div>
-                            </div>
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>Rapid Incident SLA</h4>
-                                    <p>Under 1-hour response guarantee for mission-critical issues.</p>
-                                </div>
-                            </div>
-                            <div className="phase-point-item">
-                                <span className="phase-point-dot"></span>
-                                <div>
-                                    <h4>Iterative Growth Sprints</h4>
-                                    <p>Flexible roadmaps for new integrations, automations, and custom modules.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="phase-deliverables-box">
-                            <span className="deliverables-lbl">Phase Deliverables</span>
-                            <div className="deliverables-chips">
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Annual Maintenance (AMC)</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Monthly Health &amp; Uptime Reports</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Priority Engineering Hotline</span></div>
-                                <div className="deliv-chip-item"><i className="fa-solid fa-check"></i> <span>Quarterly Feature Roadmaps</span></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                  );
+                })}
             </div>
 
             {/* ═══════════════════════════════════════════════════
